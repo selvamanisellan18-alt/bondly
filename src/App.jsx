@@ -1,0 +1,322 @@
+import { useEffect, useState } from 'react';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ToastProvider, useToast } from './contexts/ToastContext';
+import { ThemeProvider } from './contexts/ThemeContext';
+import LoginScreen from './components/LoginScreen';
+import SidebarLayout from './components/SidebarLayout';
+import DashboardModule from './modules/DashboardModule';
+import AddLendingModule from './modules/AddLendingModule';
+import ActiveBorrowersModule from './modules/ActiveBorrowersModule';
+import SettlementModule from './modules/SettlementModule';
+import RevenueModule from './modules/RevenueModule';
+import SettingsModule from './modules/SettingsModule';
+import AdminApprovalsModule from './modules/AdminApprovalsModule';
+import { calculateLoanMetrics } from './utils/interest';
+import {
+  addBorrower,
+  addRevenueLog,
+  deleteBorrower,
+  deleteInterestPayment,
+  deleteRegistrationRequest,
+  deleteRevenueLog,
+  getLenderProfile,
+  recordInterestPayment,
+  saveLenderProfile,
+  settleAndDeleteBorrower,
+  subscribeBorrowers,
+  subscribeRegistrationRequests,
+  subscribeRevenueLogs,
+  updateBorrower,
+  updateRegistrationStatus,
+} from './services/dataService';
+
+function AuthenticatedApp() {
+  const { user, isAdmin, isDemo } = useAuth();
+  const toast = useToast();
+  const [activeTab, setActiveTab] = useState(isAdmin ? 'approvals' : 'dashboard');
+
+  useEffect(() => {
+    setActiveTab(isAdmin ? 'approvals' : 'dashboard');
+  }, [isAdmin]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [borrowers, setBorrowers] = useState([]);
+  const [revenueLogs, setRevenueLogs] = useState([]);
+  const [regRequests, setRegRequests] = useState([]);
+  const [lenderProfile, setLenderProfile] = useState({
+    financeName: 'Bondly',
+    ownerName: user?.displayName || 'Sellan',
+    phone: '',
+    address: '',
+    defaultInterestRate: 2,
+    signatureBase64: '',
+  });
+  const [settlementTargetId, setSettlementTargetId] = useState(null);
+
+  useEffect(() => {
+    if (!user) return;
+
+    getLenderProfile(isDemo, user.uid)
+      .then((profile) => {
+        if (profile) {
+          setLenderProfile({
+            ...profile,
+            ownerName:
+              profile.ownerName ||
+              user.displayName ||
+              'Sellan',
+          });
+        }
+      })
+      .catch((err) => toast.error(err?.message || 'Failed to load profile'));
+
+    const unsubBorrowers = !isAdmin
+      ? subscribeBorrowers(isDemo, setBorrowers, (err) =>
+          toast.error(err?.message || 'Firestore sync error (borrowers)')
+        )
+      : null;
+    const unsubRevenue = !isAdmin
+      ? subscribeRevenueLogs(isDemo, setRevenueLogs, (err) =>
+          toast.error(err?.message || 'Firestore sync error (revenue)')
+        )
+      : null;
+    const unsubRegs = isAdmin
+      ? subscribeRegistrationRequests(isDemo, setRegRequests, (err) =>
+          toast.error(err?.message || 'Firestore sync error (approvals)')
+        )
+      : null;
+
+    return () => {
+      unsubBorrowers?.();
+      unsubRevenue?.();
+      unsubRegs?.();
+    };
+  }, [user, isAdmin, isDemo]);
+
+  const pendingApprovalsCount = regRequests.filter((r) => r.status === 'pending').length;
+
+  const handleApprovalDecision = async (req, status) => {
+    try {
+      await updateRegistrationStatus(isDemo, req.id || req.uid, status);
+      toast.success(`${req.name} marked as ${status.toUpperCase()}`);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to update approval status');
+      throw err;
+    }
+  };
+
+  const alertCount = borrowers.filter((b) => {
+    const m = calculateLoanMetrics(b);
+    return m.isOverdue || m.isHighDuration;
+  }).length;
+
+  const handleDeleteRegistration = async (req) => {
+    try {
+      await deleteRegistrationRequest(isDemo, req.id || req.uid);
+      toast.success(`Removed ${req.name} from access list`);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to delete user record');
+      throw err;
+    }
+  };
+
+  const handleSelectForSettlement = (borrowerId) => {
+    setSettlementTargetId(borrowerId);
+    setActiveTab('settlement');
+  };
+
+  const handleAddBorrower = async (data) => {
+    try {
+      const created = await addBorrower(isDemo, data);
+      toast.success(`Bond ${created.bondNo} created for ${created.name}`);
+      return created;
+    } catch (err) {
+      toast.error(err?.message || 'Failed to add borrower');
+      throw err;
+    }
+  };
+
+  const handleUpdateBorrower = async (id, fields) => {
+    try {
+      await updateBorrower(isDemo, id, fields);
+      toast.success('Borrower details updated');
+    } catch (err) {
+      toast.error(err?.message || 'Failed to update borrower');
+      throw err;
+    }
+  };
+
+  const handleDeleteBorrower = async (borrower) => {
+    try {
+      await deleteBorrower(isDemo, borrower.id);
+      toast.success(`Deleted ${borrower.name}'s record`);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to delete borrower');
+      throw err;
+    }
+  };
+
+  const handleRecordInterest = async (borrower, amount, date, note) => {
+    try {
+      await recordInterestPayment(isDemo, borrower, amount, date, note);
+      toast.success(`Recorded ₹${amount} interest from ${borrower.name}`);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to record interest payment');
+      throw err;
+    }
+  };
+
+  const handleDeleteInterestPayment = async (borrower, paymentId) => {
+    try {
+      await deleteInterestPayment(isDemo, borrower, paymentId);
+      toast.success('Payment entry removed');
+    } catch (err) {
+      toast.error(err?.message || 'Failed to remove payment entry');
+      throw err;
+    }
+  };
+
+  const handleSettleAndDelete = async (borrower, finalInterest, date) => {
+    try {
+      await settleAndDeleteBorrower(isDemo, borrower, finalInterest, date);
+      toast.success(`Settled & closed ${borrower.name}'s account`);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to settle and delete record');
+      throw err;
+    }
+  };
+
+  const handleAddRevenueLog = async (logData) => {
+    try {
+      await addRevenueLog(isDemo, logData);
+      toast.success('Revenue entry added');
+    } catch (err) {
+      toast.error(err?.message || 'Failed to add revenue entry');
+      throw err;
+    }
+  };
+
+  const handleDeleteRevenueLog = async (logId) => {
+    try {
+      await deleteRevenueLog(isDemo, logId);
+      toast.success('Revenue entry deleted');
+    } catch (err) {
+      toast.error(err?.message || 'Failed to delete revenue entry');
+      throw err;
+    }
+  };
+
+  const handleSaveProfile = async (updated) => {
+    try {
+      await saveLenderProfile(isDemo, user.uid, updated);
+      setLenderProfile(updated);
+      toast.success('Lender profile & signature saved');
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save profile');
+      throw err;
+    }
+  };
+
+  return (
+    <SidebarLayout
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      lenderProfile={lenderProfile}
+      searchQuery={searchQuery}
+      onSearchChange={setSearchQuery}
+      alertCount={alertCount}
+      pendingApprovalsCount={pendingApprovalsCount}
+    >
+      {activeTab === 'dashboard' && (
+        <DashboardModule
+          borrowers={borrowers}
+          revenueLogs={revenueLogs}
+          lenderProfile={lenderProfile}
+          onNavigate={setActiveTab}
+          onSelectForSettlement={handleSelectForSettlement}
+        />
+      )}
+
+      {activeTab === 'new-lending' && (
+        <AddLendingModule
+          lenderProfile={lenderProfile}
+          onAddBorrower={handleAddBorrower}
+        />
+      )}
+
+      {activeTab === 'borrowers' && (
+        <ActiveBorrowersModule
+          borrowers={borrowers}
+          lenderProfile={lenderProfile}
+          initialSearch={searchQuery}
+          onRecordInterest={handleRecordInterest}
+          onDeleteInterestPayment={handleDeleteInterestPayment}
+          onUpdateBorrower={handleUpdateBorrower}
+          onDeleteBorrower={handleDeleteBorrower}
+          onSelectForSettlement={handleSelectForSettlement}
+        />
+      )}
+
+      {activeTab === 'settlement' && (
+        <SettlementModule
+          borrowers={borrowers}
+          selectedBorrowerId={settlementTargetId}
+          onSelectBorrowerId={setSettlementTargetId}
+          lenderProfile={lenderProfile}
+          onSettleAndDelete={handleSettleAndDelete}
+        />
+      )}
+
+      {activeTab === 'revenue' && (
+        <RevenueModule
+          borrowers={borrowers}
+          revenueLogs={revenueLogs}
+          onAddRevenueLog={handleAddRevenueLog}
+          onDeleteRevenueLog={handleDeleteRevenueLog}
+        />
+      )}
+
+      {activeTab === 'approvals' && isAdmin && (
+        <AdminApprovalsModule
+          requests={regRequests}
+          onDecision={handleApprovalDecision}
+          onDelete={handleDeleteRegistration}
+        />
+      )}
+
+      {activeTab === 'settings' && (
+        <SettingsModule
+          lenderProfile={lenderProfile}
+          onSaveProfile={handleSaveProfile}
+        />
+      )}
+    </SidebarLayout>
+  );
+}
+
+function AppGate() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#f8f7f3] flex items-center justify-center">
+        <div className="text-sm font-medium text-stone-500 animate-pulse">
+          Loading Bondly...
+        </div>
+      </div>
+    );
+  }
+
+  return user ? <AuthenticatedApp /> : <LoginScreen />;
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <AppGate />
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
+  );
+}
