@@ -102,47 +102,29 @@ async function firestoreFetch(path, options = {}) {
   return json;
 }
 
+// Pure POST commit (avoids CORS PATCH preflight restrictions completely)
+async function firestoreUpsert(collectionName, docId, data, updateFields = null) {
+  const docPath = `projects/${PROJECT_ID}/databases/(default)/documents/${collectionName}/${docId}`;
+  const write = {
+    update: {
+      name: docPath,
+      ...toFirestoreDoc(data),
+    },
+  };
+  if (Array.isArray(updateFields) && updateFields.length > 0) {
+    write.updateMask = { fieldPaths: updateFields };
+  }
+  return firestoreFetch(':commit', {
+    method: 'POST',
+    body: JSON.stringify({ writes: [write] }),
+  });
+}
+
 // --- Local Demo Helpers ---
-function daysAgoISO(days) {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return d.toISOString().split('T')[0];
-}
 
-function monthAgoYM(monthsAgo) {
-  const d = new Date();
-  d.setMonth(d.getMonth() - monthsAgo);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
+const SEED_BORROWERS = [];
 
-const SEED_BORROWERS = [
-  {
-    id: 'demo-b1',
-    name: 'Karthikeyan R',
-    guardianName: 'Ramasamy',
-    phone: '98421 11223',
-    address: '45, East Car Street, Tirunelveli',
-    idProof: 'XXXX-XXXX-4821',
-    principal: 100000,
-    interestRate: 2,
-    interestType: 'monthly',
-    startDate: daysAgoISO(132),
-    bondNo: 'BND-2026-1042',
-    witnessName: 'Senthil Nathan',
-    borrowerSignBase64: '',
-    totalInterestPaid: 6000,
-    paymentHistory: [
-      { id: 'p1', date: daysAgoISO(100), amount: 2000, note: 'Month 1 Interest' },
-      { id: 'p2', date: daysAgoISO(70), amount: 2000, note: 'Month 2 Interest' },
-      { id: 'p3', date: daysAgoISO(40), amount: 2000, note: 'Month 3 Interest' },
-    ],
-  },
-];
-
-const SEED_REVENUE = [
-  { id: 'rev-1', monthYear: monthAgoYM(1), amount: 4000, type: 'INTEREST', borrowerName: 'Karthikeyan R', date: daysAgoISO(30) },
-  { id: 'rev-2', monthYear: getCurrentMonthYear(), amount: 2000, type: 'INTEREST', borrowerName: 'Karthikeyan R', date: daysAgoISO(5) },
-];
+const SEED_REVENUE = [];
 
 function readLocal(key, fallback) {
   try {
@@ -184,10 +166,7 @@ export async function saveLenderProfile(isDemo, uid = 'default', profileData) {
     writeLocal(STORAGE_KEYS.PROFILE, profileData);
     return;
   }
-  await firestoreFetch(`/lender_profile/${encodeURIComponent(uid)}`, {
-    method: 'PATCH',
-    body: JSON.stringify(toFirestoreDoc(profileData)),
-  });
+  await firestoreUpsert('lender_profile', uid, profileData);
 }
 
 // --- BORROWERS (FULL CRUD via Firestore REST — zero WebChannel CORS errors) ---
@@ -269,13 +248,7 @@ export async function updateBorrower(isDemo, borrowerId, updatedFields) {
     return;
   }
 
-  const maskParams = Object.keys(payload)
-    .map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`)
-    .join('&');
-  await firestoreFetch(`/borrowers/${encodeURIComponent(borrowerId)}?${maskParams}`, {
-    method: 'PATCH',
-    body: JSON.stringify(toFirestoreDoc(payload)),
-  });
+  await firestoreUpsert('borrowers', borrowerId, payload, Object.keys(payload));
   notifyCloudUpdate('borrowers');
 }
 
@@ -326,14 +299,11 @@ export async function recordInterestPayment(isDemo, borrower, amount, paymentDat
     return;
   }
 
-  await firestoreFetch(
-    `/borrowers/${encodeURIComponent(borrower.id)}?updateMask.fieldPaths=totalInterestPaid&updateMask.fieldPaths=paymentHistory`,
-    {
-      method: 'PATCH',
-      body: JSON.stringify(
-        toFirestoreDoc({ totalInterestPaid: updatedPaid, paymentHistory: updatedHistory })
-      ),
-    }
+  await firestoreUpsert(
+    'borrowers',
+    borrower.id,
+    { totalInterestPaid: updatedPaid, paymentHistory: updatedHistory },
+    ['totalInterestPaid', 'paymentHistory']
   );
   await firestoreFetch('/revenue_logs', {
     method: 'POST',
@@ -358,14 +328,11 @@ export async function deleteInterestPayment(isDemo, borrower, paymentId) {
     return;
   }
 
-  await firestoreFetch(
-    `/borrowers/${encodeURIComponent(borrower.id)}?updateMask.fieldPaths=totalInterestPaid&updateMask.fieldPaths=paymentHistory`,
-    {
-      method: 'PATCH',
-      body: JSON.stringify(
-        toFirestoreDoc({ totalInterestPaid: updatedPaid, paymentHistory: updatedHistory })
-      ),
-    }
+  await firestoreUpsert(
+    'borrowers',
+    borrower.id,
+    { totalInterestPaid: updatedPaid, paymentHistory: updatedHistory },
+    ['totalInterestPaid', 'paymentHistory']
   );
   notifyCloudUpdate('borrowers');
 }
@@ -495,10 +462,7 @@ export async function createRegistrationRequest(uid, { name, email }) {
     return payload;
   }
 
-  await firestoreFetch(`/registration_requests/${encodeURIComponent(uid)}`, {
-    method: 'PATCH',
-    body: JSON.stringify(toFirestoreDoc(payload)),
-  });
+  await firestoreUpsert('registration_requests', uid, payload);
   notifyCloudUpdate('registrations');
   return payload;
 }
@@ -543,6 +507,7 @@ export function subscribeRegistrationRequests(isDemo, callback, onError) {
   };
 
   load();
+  const interval = setInterval(load, 10000);
   const handler = (e) => {
     if (!e.detail?.target || e.detail.target === 'registrations') {
       load();
@@ -551,6 +516,7 @@ export function subscribeRegistrationRequests(isDemo, callback, onError) {
   window.addEventListener('bondly-cloud-update', handler);
   return () => {
     active = false;
+    clearInterval(interval);
     window.removeEventListener('bondly-cloud-update', handler);
   };
 }
@@ -570,13 +536,7 @@ export async function updateRegistrationStatus(isDemo, reqId, status) {
     return;
   }
 
-  await firestoreFetch(
-    `/registration_requests/${encodeURIComponent(reqId)}?updateMask.fieldPaths=status&updateMask.fieldPaths=reviewedAt`,
-    {
-      method: 'PATCH',
-      body: JSON.stringify(toFirestoreDoc(payload)),
-    }
-  );
+  await firestoreUpsert('registration_requests', reqId, payload, ['status', 'reviewedAt']);
   notifyCloudUpdate('registrations');
 }
 

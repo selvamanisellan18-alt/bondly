@@ -62,10 +62,15 @@ export default function LoginScreen() {
         toast.success('Password reset link sent to your email.');
         setMode('login');
       } else if (mode === 'register') {
-        await register(email, password, fullName);
-        const msg = 'Your account is awaiting Admin approval.';
-        toast.info(msg);
-        setPendingNotice(msg);
+        const res = await register(email, password, fullName);
+        if (res?.alreadyApproved) {
+          toast.success('Your account is already approved! Please login.');
+          setPendingNotice('');
+        } else {
+          const msg = 'Your account is awaiting Admin approval.';
+          toast.info(msg);
+          setPendingNotice(msg);
+        }
         setPassword('');
         setConfirmPassword('');
         setMode('login');
