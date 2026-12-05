@@ -1,0 +1,14 @@
+[
+    {
+        "relation": [
+            "delegate_permission/common.handle_all_urls"
+        ],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "app.vercel.bondly_livid.twa",
+            "sha256_cert_fingerprints": [
+                "47:7B:59:8C:D1:F4:E2:78:16:9B:E0:CE:47:7A:45:EF:73:75:50:FD:60:A5:BC:77:34:72:4C:FC:68:38:FF:8C"
+            ]
+        }
+    }
+]
