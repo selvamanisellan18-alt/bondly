@@ -106,14 +106,14 @@ export default function DashboardModule({
               style={kpi.themed ? { borderTopWidth: '3px', borderTopColor: theme.primary } : undefined}
             >
               <div className="flex items-start justify-between gap-2 sm:gap-3">
-                <div className="min-w-0">
-                  <p className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider truncate">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
                     {kpi.label}
                   </p>
-                  <p className="text-lg sm:text-2xl font-bold text-stone-900 mt-1 sm:mt-1.5 tabular-nums truncate">
+                  <p className="text-base sm:text-2xl font-bold text-stone-900 mt-1 sm:mt-1.5 tabular-nums break-words">
                     {kpi.value}
                   </p>
-                  <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 sm:mt-1 truncate">{kpi.sub}</p>
+                  <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 sm:mt-1 break-words">{kpi.sub}</p>
                 </div>
                 {kpi.themed ? (
                   <div
@@ -240,9 +240,9 @@ export default function DashboardModule({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="text-right hidden sm:block">
-                        <div className="text-[11px] text-stone-400">Pending Int.</div>
+                    <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                      <div className="text-right">
+                        <div className="text-[10px] sm:text-[11px] text-stone-400">Pending Int.</div>
                         <div className="text-xs font-semibold text-stone-800 tabular-nums">
                           {formatINR(b.metrics.pendingInterest)}
                         </div>
