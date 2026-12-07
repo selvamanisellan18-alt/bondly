@@ -10,7 +10,7 @@ const STORAGE_KEYS = {
 
 const DEFAULT_PROFILE = {
   financeName: 'Bondly',
-  ownerName: 'Sellan',
+  ownerName: '',
   phone: '',
   address: '',
   defaultInterestRate: 2,

@@ -38,30 +38,30 @@ export default function DashboardModule({
 
   const kpis = [
     {
-      label: 'TOTAL PRINCIPAL',
+      label: 'PRINCIPAL',
       value: formatINR(totalActivePrincipal),
-      sub: 'Active principal deployed',
+      sub: 'Active capital',
       icon: Landmark,
       themed: true,
     },
     {
-      label: 'MONTHLY INTEREST',
+      label: 'MONTHLY INT.',
       value: formatINR(expectedMonthlyInterest),
       sub: `Pending: ${formatINR(totalPendingInterest)}`,
       icon: TrendingUp,
       themed: true,
     },
     {
-      label: 'ACTIVE BORROWERS',
+      label: 'BORROWERS',
       value: String(enriched.length),
-      sub: 'Running bonds',
+      sub: 'Active bonds',
       icon: UsersRound,
       iconBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     },
     {
-      label: 'DUE / ALERTS',
+      label: 'DUE ALERTS',
       value: String(alerts.length),
-      sub: alerts.length > 0 ? 'Needs follow-up' : 'Up to date',
+      sub: alerts.length > 0 ? 'Follow-up due' : 'Up to date',
       icon: alerts.length > 0 ? ShieldAlert : BadgeCheck,
       iconBg:
         alerts.length > 0
