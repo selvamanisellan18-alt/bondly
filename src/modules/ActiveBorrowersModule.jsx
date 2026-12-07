@@ -407,7 +407,7 @@ export default function ActiveBorrowersModule({
                       type="text"
                       value={payNote}
                       onChange={(e) => setPayNote(e.target.value)}
-                      placeholder="e.g. Month 4 Interest"
+                      placeholder="Payment note (optional)"
                       className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
                     />
                   </div>

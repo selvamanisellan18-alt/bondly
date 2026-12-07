@@ -546,7 +546,7 @@ export default function RevenueModule({
                   required
                   value={entryForm.borrowerName}
                   onChange={(e) => setEntryForm({ ...entryForm, borrowerName: e.target.value })}
-                  placeholder="e.g. Karthikeyan R"
+                  placeholder="Borrower or source name"
                   className="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm"
                 />
               </div>

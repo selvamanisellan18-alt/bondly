@@ -138,7 +138,7 @@ export default function AddLendingModule({ lenderProfile, onAddBorrower }) {
                 required
                 value={form.name}
                 onChange={(e) => handleChange('name', e.target.value)}
-                placeholder="e.g. Karthikeyan R"
+                placeholder="Enter full name"
                 className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
               />
             </div>
@@ -152,7 +152,7 @@ export default function AddLendingModule({ lenderProfile, onAddBorrower }) {
                 required
                 value={form.guardianName}
                 onChange={(e) => handleChange('guardianName', e.target.value)}
-                placeholder="e.g. Ramasamy"
+                placeholder="Father / husband name"
                 className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
               />
             </div>
@@ -166,7 +166,7 @@ export default function AddLendingModule({ lenderProfile, onAddBorrower }) {
                 required
                 value={form.phone}
                 onChange={(e) => handleChange('phone', e.target.value)}
-                placeholder="e.g. 98421 11223"
+                placeholder="Mobile number"
                 className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
               />
             </div>

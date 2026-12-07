@@ -144,7 +144,7 @@ export default function SettingsModule({ lenderProfile, onSaveProfile }) {
               required
               value={profile.financeName || ''}
               onChange={(e) => setProfile({ ...profile, financeName: e.target.value })}
-              placeholder="e.g. Sri Murugan Finance"
+              placeholder="Enter finance name"
               className="w-full px-4 py-2.5 rounded-xl bg-stone-100/90 border border-transparent text-sm text-stone-900 focus:outline-none focus:bg-white focus:border-stone-300"
             />
           </div>
