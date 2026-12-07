@@ -159,108 +159,96 @@ export default function RevenueModule({
         </button>
       </div>
 
-      {/* Top 4 Enhanced KPI Cards (2x2 compact grid on mobile) */}
+      {/* Top 4 Enhanced KPI Cards (2x2 compact grid on mobile, single-line values) */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <div
-          className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs"
+          className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-1.5"
           style={{ borderTopWidth: '3px', borderTopColor: theme.primary }}
         >
-          <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="min-w-0">
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider block truncate">
-                This Month
-              </span>
-              <p className="text-lg sm:text-2xl font-bold text-stone-900 mt-1 sm:mt-1.5 tabular-nums truncate">
-                {formatINR(stats.thisMonthInterest)}
-              </p>
-              <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 sm:mt-1 truncate">
-                {stats.thisMonthCount} pay • Last: {formatINR(stats.prevMonthInterest)}
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
+              This Month
+            </span>
             <div
-              className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0"
+              className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl border flex items-center justify-center shrink-0"
               style={{
                 backgroundColor: theme.softBg,
                 borderColor: theme.borderTint,
                 color: theme.accentText,
               }}
             >
-              <Calendar className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2} />
+              <Calendar className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
             </div>
           </div>
+          <p className="text-[15px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap">
+            {formatINR(stats.thisMonthInterest)}
+          </p>
+          <p className="text-[11px] sm:text-xs text-stone-500 whitespace-nowrap">
+            Last mo: {formatINR(stats.prevMonthInterest)}
+          </p>
         </div>
 
         <div
-          className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs"
+          className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-1.5"
           style={{ borderTopWidth: '3px', borderTopColor: theme.primary }}
         >
-          <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="min-w-0">
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider block truncate">
-                Overall Revenue
-              </span>
-              <p className="text-lg sm:text-2xl font-bold text-stone-900 mt-1 sm:mt-1.5 tabular-nums truncate">
-                {formatINR(stats.totalRevenue)}
-              </p>
-              <p className="text-[11px] sm:text-xs text-emerald-700 font-medium mt-0.5 sm:mt-1 inline-flex items-center gap-0.5 truncate">
-                <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                {stats.yieldPercent}% yield
-              </p>
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
+              Revenue
+            </span>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+              <TrendingUp className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
             </div>
-            <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
-              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2} />
+          </div>
+          <p className="text-[15px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap">
+            {formatINR(stats.totalRevenue)}
+          </p>
+          <p className="text-[11px] sm:text-xs text-emerald-700 font-medium inline-flex items-center gap-0.5 whitespace-nowrap">
+            <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+            {stats.yieldPercent}% yield
+          </p>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-1.5">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
+              Expected / Mo
+            </span>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-stone-100 border border-stone-200 text-stone-700 flex items-center justify-center shrink-0">
+              <IndianRupee className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
+            </div>
+          </div>
+          <p className="text-[15px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap">
+            {formatINR(stats.expectedMonthly)}
+          </p>
+          <div className="pt-0.5">
+            <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all"
+                style={{
+                  width: `${stats.collectionProgress}%`,
+                  backgroundColor: theme.primary,
+                }}
+              />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs">
-          <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="flex-1 min-w-0">
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider block truncate">
-                Expected Monthly
-              </span>
-              <p className="text-lg sm:text-2xl font-bold text-stone-900 mt-1 sm:mt-1.5 tabular-nums truncate">
-                {formatINR(stats.expectedMonthly)}
-              </p>
-              <div className="mt-1.5 sm:mt-2">
-                <div className="flex justify-between text-[10px] sm:text-[11px] text-stone-500 mb-1">
-                  <span>Collected</span>
-                  <span className="font-semibold">{stats.collectionProgress}%</span>
-                </div>
-                <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{
-                      width: `${stats.collectionProgress}%`,
-                      backgroundColor: theme.primary,
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-stone-100 border border-stone-200 text-stone-700 flex items-center justify-center shrink-0">
-              <IndianRupee className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2} />
+        <div className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-1.5">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
+              Pending Int.
+            </span>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+              <Clock className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
             </div>
           </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs">
-          <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="min-w-0">
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider block truncate">
-                Pending Interest
-              </span>
-              <p className="text-lg sm:text-2xl font-bold text-stone-900 mt-1 sm:mt-1.5 tabular-nums truncate">
-                {formatINR(stats.totalPending)}
-              </p>
-              <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 sm:mt-1 truncate">
-                On {formatINR(stats.activePrincipal)}
-              </p>
-            </div>
-            <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
-              <Clock className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2} />
-            </div>
-          </div>
+          <p className="text-[15px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap">
+            {formatINR(stats.totalPending)}
+          </p>
+          <p className="text-[11px] sm:text-xs text-stone-500 whitespace-nowrap">
+            On {formatINR(stats.activePrincipal)}
+          </p>
         </div>
       </div>
 

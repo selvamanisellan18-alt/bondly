@@ -105,34 +105,34 @@ export default function DashboardModule({
               className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs transition-colors"
               style={kpi.themed ? { borderTopWidth: '3px', borderTopColor: theme.primary } : undefined}
             >
-              <div className="flex items-start justify-between gap-2 sm:gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-1.5">
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
                     {kpi.label}
                   </p>
-                  <p className="text-base sm:text-2xl font-bold text-stone-900 mt-1 sm:mt-1.5 tabular-nums break-words">
-                    {kpi.value}
-                  </p>
-                  <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 sm:mt-1 break-words">{kpi.sub}</p>
+                  {kpi.themed ? (
+                    <div
+                      className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl border flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: theme.softBg,
+                        borderColor: theme.borderTint,
+                        color: theme.accentText,
+                      }}
+                    >
+                      <Icon className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
+                    </div>
+                  ) : (
+                    <div
+                      className={`w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl border flex items-center justify-center shrink-0 ${kpi.iconBg}`}
+                    >
+                      <Icon className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
+                    </div>
+                  )}
                 </div>
-                {kpi.themed ? (
-                  <div
-                    className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 shadow-2xs"
-                    style={{
-                      backgroundColor: theme.softBg,
-                      borderColor: theme.borderTint,
-                      color: theme.accentText,
-                    }}
-                  >
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2} />
-                  </div>
-                ) : (
-                  <div
-                    className={`w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 shadow-2xs ${kpi.iconBg}`}
-                  >
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2} />
-                  </div>
-                )}
+                <p className="text-[15px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap">
+                  {kpi.value}
+                </p>
+                <p className="text-[11px] sm:text-xs text-stone-500 whitespace-nowrap">{kpi.sub}</p>
               </div>
             </div>
           );
