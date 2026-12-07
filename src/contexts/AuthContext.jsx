@@ -154,18 +154,18 @@ export function AuthProvider({ children }) {
         cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
       } catch (err) {
         if (err?.code === 'auth/email-already-in-use') {
-          // If this account already exists in Firebase Auth (e.g. from earlier test), verify password & ensure request exists
           try {
             cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+          } catch {
+            throw err; // Wrong password for existing account -> throw auth/email-already-in-use
+          }
+
+          try {
             const existing = await getRegistrationStatus(cred.user.uid);
             if (existing?.status === 'allowed') {
-              await signOut(auth);
-              setUser(null);
               return { alreadyApproved: true };
             }
             if (existing?.status === 'rejected') {
-              await signOut(auth);
-              setUser(null);
               throw Object.assign(
                 new Error('Your registration request was rejected by the Admin.'),
                 { code: 'auth/rejected-approval' }
@@ -177,28 +177,29 @@ export function AuthProvider({ children }) {
                 email: email.trim(),
               });
             }
-            await signOut(auth);
-            setUser(null);
             return { pending: true };
-          } catch (signInErr) {
-            if (signInErr?.code === 'auth/rejected-approval') throw signInErr;
-            throw err; // Re-throw auth/email-already-in-use
+          } finally {
+            await signOut(auth).catch(() => {});
+            setUser(null);
           }
         }
         throw err;
       }
 
-      if (fullName.trim()) {
-        await updateProfile(cred.user, { displayName: fullName.trim() });
+      try {
+        if (fullName.trim()) {
+          await updateProfile(cred.user, { displayName: fullName.trim() });
+        }
+        await cred.user.getIdToken(true);
+        await createRegistrationRequest(cred.user.uid, {
+          name: fullName.trim() || email.split('@')[0],
+          email: email.trim(),
+        });
+        return { pending: true };
+      } finally {
+        await signOut(auth).catch(() => {});
+        setUser(null);
       }
-      await cred.user.getIdToken(true);
-      await createRegistrationRequest(cred.user.uid, {
-        name: fullName.trim() || email.split('@')[0],
-        email: email.trim(),
-      });
-      await signOut(auth);
-      setUser(null);
-      return { pending: true };
     } finally {
       authBusyRef.current = false;
     }
