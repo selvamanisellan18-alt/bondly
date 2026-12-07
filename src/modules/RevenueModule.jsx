@@ -54,7 +54,11 @@ export default function RevenueModule({
   const startMonthIdx = selectedYear === currentYear ? currentMonthIdx : 0;
 
   const activeRevenueLogs = useMemo(
-    () => revenueLogs.filter((r) => !r.monthYear || r.monthYear >= currentMonthYear),
+    () =>
+      revenueLogs.filter((r) => {
+        const ym = r.monthYear || (r.date ? String(r.date).slice(0, 7) : '');
+        return ym >= currentMonthYear;
+      }),
     [revenueLogs, currentMonthYear]
   );
 

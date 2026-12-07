@@ -29,7 +29,10 @@ export default function DashboardModule({
   const totalPendingInterest = enriched.reduce((sum, b) => sum + b.metrics.pendingInterest, 0);
   const currentMonthYear = getCurrentMonthYear();
   const totalRevenue = revenueLogs
-    .filter((r) => !r.monthYear || r.monthYear >= currentMonthYear)
+    .filter((r) => {
+      const ym = r.monthYear || (r.date ? String(r.date).slice(0, 7) : '');
+      return ym >= currentMonthYear;
+    })
     .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
   const alerts = enriched.filter((b) => b.metrics.isOverdue || b.metrics.isHighDuration);
 
