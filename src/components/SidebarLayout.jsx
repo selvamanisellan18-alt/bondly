@@ -21,10 +21,10 @@ import { useTheme } from '../contexts/ThemeContext';
 
 const BASE_MENU_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', shortLabel: 'Home', breadcrumb: 'Overview', icon: LayoutGrid },
-  { id: 'new-lending', label: 'Add New Lending', shortLabel: 'New Bond', breadcrumb: 'New Bond', icon: FilePlus2 },
+  { id: 'new-lending', label: 'Add New Lending', shortLabel: 'New', breadcrumb: 'New Bond', icon: FilePlus2 },
   { id: 'borrowers', label: 'Active Borrowers', shortLabel: 'Borrowers', breadcrumb: 'Active Loans', icon: UsersRound },
   { id: 'settlement', label: 'Settlement & Payslip', shortLabel: 'Settle', breadcrumb: 'No-Due Payslip', icon: BadgeCheck },
-  { id: 'revenue', label: 'Revenue & Analytics', shortLabel: 'Analytics', breadcrumb: 'Revenue', icon: BarChart3 },
+  { id: 'revenue', label: 'Revenue & Analytics', shortLabel: 'Revenue', breadcrumb: 'Revenue', icon: BarChart3 },
   { id: 'settings', label: 'Settings & Profile', shortLabel: 'Settings', breadcrumb: 'Setting', icon: SlidersHorizontal },
 ];
 

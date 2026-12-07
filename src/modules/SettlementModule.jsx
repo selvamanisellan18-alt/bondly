@@ -167,7 +167,7 @@ export default function SettlementModule({
       {/* Select Borrower */}
       <div className="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-2xs">
         <label className="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">
-          Select Borrower Account to Settle
+          Select Borrower
         </label>
         <select
           value={selectedBorrower.id}
@@ -269,15 +269,26 @@ export default function SettlementModule({
           </div>
         </div>
 
-        {/* Confirm Settlement First -> Then Download Paid PDF */}
+        {/* Confirm Settlement */}
         <div className="bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 space-y-4 shadow-2xs h-fit">
           <h4 className="font-bold text-stone-900 text-sm border-b border-stone-100 pb-3">
-            Complete Settlement &amp; Issue Paid Receipt
+            Confirm Settlement
           </h4>
-          <p className="text-xs text-stone-500 leading-relaxed">
-            Once the borrower pays <strong>{formatINR(finalPayable)}</strong>, confirm below to record{' '}
-            <strong>{formatINR(finalInterestCollected)}</strong> in Revenue Analytics, close the account, and generate the <strong>PAID IN FULL</strong> No-Due PDF receipt.
-          </p>
+
+          <div className="rounded-xl bg-stone-50 border border-stone-200/70 p-3.5 space-y-2 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-stone-500">Total Payable</span>
+              <span className="font-bold text-stone-900 text-sm tabular-nums whitespace-nowrap">
+                {formatINR(finalPayable)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-stone-500">Interest Recorded</span>
+              <span className="font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
+                {formatINR(finalInterestCollected)}
+              </span>
+            </div>
+          </div>
 
           {!confirmSettle ? (
             <button
@@ -286,15 +297,14 @@ export default function SettlementModule({
               className="w-full btn-brand inline-flex items-center justify-center gap-2 font-semibold py-2.5 px-4 rounded-xl text-sm shadow-2xs"
             >
               <BadgeCheck className="w-4 h-4" />
-              Mark as Paid &amp; Settle Loan
+              Mark as Paid &amp; Settle
             </button>
           ) : (
             <div className="rounded-xl bg-stone-50 border border-stone-200 p-3.5 space-y-3">
               <div className="flex items-start gap-2 text-xs text-stone-800 font-medium">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
                 <span>
-                  Confirm full payment of <strong>{formatINR(finalPayable)}</strong> from{' '}
-                  <strong>{selectedBorrower.name}</strong> and close this bond?
+                  Confirm full payment of <strong>{formatINR(finalPayable)}</strong> &amp; close bond?
                 </span>
               </div>
               <div className="flex gap-2">
