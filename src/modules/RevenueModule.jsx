@@ -49,18 +49,20 @@ export default function RevenueModule({
   });
   const [saving, setSaving] = useState(false);
 
+  const currentMonthIdx = new Date().getMonth();
   const currentMonthYear = getCurrentMonthYear();
-  const prevMonthDate = new Date();
-  prevMonthDate.setMonth(prevMonthDate.getMonth() - 1);
-  const prevMonthYear = getCurrentMonthYear(prevMonthDate);
+  const startMonthIdx = selectedYear === currentYear ? currentMonthIdx : 0;
+
+  const activeRevenueLogs = useMemo(
+    () => revenueLogs.filter((r) => !r.monthYear || r.monthYear >= currentMonthYear),
+    [revenueLogs, currentMonthYear]
+  );
 
   const stats = useMemo(() => {
-    const thisMonthLogs = revenueLogs.filter((r) => r.monthYear === currentMonthYear);
-    const prevMonthLogs = revenueLogs.filter((r) => r.monthYear === prevMonthYear);
+    const thisMonthLogs = activeRevenueLogs.filter((r) => r.monthYear === currentMonthYear);
 
     const thisMonthInterest = thisMonthLogs.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const prevMonthInterest = prevMonthLogs.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalRevenue = revenueLogs.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const totalRevenue = activeRevenueLogs.reduce((s, r) => s + (Number(r.amount) || 0), 0);
 
     const enrichedBorrowers = borrowers.map((b) => ({
       ...b,
@@ -80,9 +82,10 @@ export default function RevenueModule({
         : 0;
 
     let runningCumulative = 0;
-    const monthlySeries = MONTHS.map((label, idx) => {
+    const monthlySeries = MONTHS.slice(startMonthIdx).map((label, offset) => {
+      const idx = startMonthIdx + offset;
       const ym = `${selectedYear}-${String(idx + 1).padStart(2, '0')}`;
-      const collected = revenueLogs
+      const collected = activeRevenueLogs
         .filter((r) => r.monthYear === ym)
         .reduce((s, r) => s + (Number(r.amount) || 0), 0);
       runningCumulative += collected;
@@ -102,7 +105,6 @@ export default function RevenueModule({
     return {
       thisMonthCount: thisMonthLogs.length,
       thisMonthInterest,
-      prevMonthInterest,
       totalRevenue,
       activePrincipal,
       expectedMonthly,
@@ -113,11 +115,11 @@ export default function RevenueModule({
       donutData,
       topBorrowers,
     };
-  }, [borrowers, revenueLogs, selectedYear, currentMonthYear, prevMonthYear]);
+  }, [borrowers, activeRevenueLogs, selectedYear, currentMonthYear, startMonthIdx]);
 
   const pieColors = [theme.primary, '#10b981', '#f59e0b'];
 
-  const filteredLogs = revenueLogs.filter(
+  const filteredLogs = activeRevenueLogs.filter(
     (log) => logFilter === 'ALL' || log.type === logFilter
   );
 
@@ -184,7 +186,7 @@ export default function RevenueModule({
             {formatINR(stats.thisMonthInterest)}
           </p>
           <p className="text-[11px] sm:text-xs text-stone-500 whitespace-nowrap">
-            Last mo: {formatINR(stats.prevMonthInterest)}
+            {stats.thisMonthCount} {stats.thisMonthCount === 1 ? 'entry' : 'entries'}
           </p>
         </div>
 
@@ -259,7 +261,9 @@ export default function RevenueModule({
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
               <h3 className="font-bold text-stone-900 text-base">Monthly Interest Cashflow</h3>
-              <p className="text-xs text-stone-500">Jan to Dec interest &amp; settlement earnings</p>
+              <p className="text-xs text-stone-500">
+                {MONTHS[startMonthIdx]} to Dec interest &amp; settlement earnings
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <div className="bg-stone-100 p-1 rounded-xl border border-stone-200 flex text-xs font-semibold">
@@ -287,7 +291,7 @@ export default function RevenueModule({
                 onChange={(e) => setSelectedYear(e.target.value)}
                 className="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold bg-white"
               >
-                {[Number(currentYear) - 1, Number(currentYear), Number(currentYear) + 1].map((y) => (
+                {[Number(currentYear), Number(currentYear) + 1].map((y) => (
                   <option key={y} value={String(y)}>
                     {y}
                   </option>

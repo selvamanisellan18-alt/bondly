@@ -7,7 +7,7 @@ import {
   BadgeCheck,
 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-import { calculateLoanMetrics, formatINR } from '../utils/interest';
+import { calculateLoanMetrics, formatINR, getCurrentMonthYear } from '../utils/interest';
 import { useTheme } from '../contexts/ThemeContext';
 
 export default function DashboardModule({
@@ -27,7 +27,10 @@ export default function DashboardModule({
   const totalActivePrincipal = enriched.reduce((sum, b) => sum + b.metrics.principal, 0);
   const expectedMonthlyInterest = enriched.reduce((sum, b) => sum + b.metrics.monthlyInterest, 0);
   const totalPendingInterest = enriched.reduce((sum, b) => sum + b.metrics.pendingInterest, 0);
-  const totalRevenue = revenueLogs.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+  const currentMonthYear = getCurrentMonthYear();
+  const totalRevenue = revenueLogs
+    .filter((r) => !r.monthYear || r.monthYear >= currentMonthYear)
+    .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
   const alerts = enriched.filter((b) => b.metrics.isOverdue || b.metrics.isHighDuration);
 
   const donutData = [
