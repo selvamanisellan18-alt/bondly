@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bondly-v3';
+const CACHE_NAME = 'bondly-v4';
 const ASSETS_TO_CACHE = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -21,8 +21,8 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  // Never intercept cross-origin APIs (Firebase, Firestore, Google Fonts)
-  if (url.origin !== self.location.origin) return;
+  // Never intercept cross-origin APIs or same-origin /api/ proxies
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     fetch(event.request).catch(async () => {

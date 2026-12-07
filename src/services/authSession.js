@@ -1,22 +1,30 @@
 import { firebaseApiKey } from '../firebase';
 
 const SESSION_KEY = 'bondly_auth_session';
+let memorySession = null;
 
 export function getStoredSession() {
+  if (memorySession) return memorySession;
   try {
     const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
+    memorySession = raw ? JSON.parse(raw) : null;
+    return memorySession;
   } catch {
-    return null;
+    return memorySession;
   }
 }
 
 export function setStoredSession(session) {
-  if (!session) {
-    localStorage.removeItem(SESSION_KEY);
-    return;
+  memorySession = session || null;
+  try {
+    if (!session) {
+      localStorage.removeItem(SESSION_KEY);
+      return;
+    }
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // Fallback to in-memory session when storage is restricted
   }
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 }
 
 export async function getValidIdToken() {

@@ -44,14 +44,18 @@ export default function LoginScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [pendingNotice, setPendingNotice] = useState('');
+  const [errorNotice, setErrorNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setPendingNotice('');
+    setErrorNotice('');
 
     if (mode === 'register' && password !== confirmPassword) {
-      toast.error('Passwords do not match.');
+      const msg = 'Passwords do not match.';
+      setErrorNotice(msg);
+      toast.error(msg);
       return;
     }
 
@@ -83,6 +87,8 @@ export default function LoginScreen() {
       toast.error(msg);
       if (err?.code === 'auth/pending-approval' || err?.code === 'auth/rejected-approval') {
         setPendingNotice(msg);
+      } else {
+        setErrorNotice(msg);
       }
     } finally {
       setSubmitting(false);
@@ -122,6 +128,12 @@ export default function LoginScreen() {
             </div>
           )}
 
+          {errorNotice && (
+            <div className="rounded-xl bg-red-50/95 backdrop-blur-xs border border-red-200 p-3 text-xs font-medium text-red-700">
+              {errorNotice}
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-3">
             {mode === 'register' && (
               <input
@@ -137,6 +149,10 @@ export default function LoginScreen() {
             <input
               type={mode === 'login' ? 'text' : 'email'}
               required
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoComplete={mode === 'login' ? 'username' : 'email'}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={mode === 'login' ? 'Email or Username' : 'Email'}
@@ -149,6 +165,9 @@ export default function LoginScreen() {
                   type={showPassword ? 'text' : 'password'}
                   required
                   minLength={6}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'register' ? 'Create Password' : 'Password'}

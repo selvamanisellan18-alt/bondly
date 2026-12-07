@@ -50,11 +50,19 @@ function mapIdentityError(errMsg = '') {
 }
 
 async function identityPost(endpoint, body) {
-  const res = await fetch(`/api/identity/v1/accounts:${endpoint}?key=${firebaseApiKey}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  let res;
+  try {
+    res = await fetch(`/api/identity/v1/accounts:${endpoint}?key=${firebaseApiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw Object.assign(
+      new Error('Network error. Please check your internet connection and try again.'),
+      { code: 'auth/network-request-failed' }
+    );
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw mapIdentityError(data?.error?.message || `Auth error (${res.status})`);
