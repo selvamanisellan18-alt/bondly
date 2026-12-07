@@ -1,3 +1,20 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/api/identity/:path*",
+      "destination": "https://identitytoolkit.googleapis.com/:path*"
+    },
+    {
+      "source": "/api/securetoken/:path*",
+      "destination": "https://securetoken.googleapis.com/:path*"
+    },
+    {
+      "source": "/api/firestore/:path*",
+      "destination": "https://firestore.googleapis.com/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
