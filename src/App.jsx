@@ -149,10 +149,50 @@ function AuthenticatedApp() {
     }
   };
 
-  const alertCount = borrowers.filter((b) => {
-    const m = calculateLoanMetrics(b);
-    return m.isOverdue || m.isHighDuration;
-  }).length;
+  const reminders = borrowers
+    .map((b) => ({
+      borrower: b,
+      metrics: calculateLoanMetrics(b),
+    }))
+    .filter(({ metrics }) => metrics.hasAlert)
+    .sort((a, b) => {
+      if (a.metrics.isOverdue !== b.metrics.isOverdue) {
+        return a.metrics.isOverdue ? -1 : 1;
+      }
+      const da = a.metrics.daysUntilDue ?? 9999;
+      const db = b.metrics.daysUntilDue ?? 9999;
+      return da - db;
+    });
+
+  const alertCount = reminders.length;
+
+  useEffect(() => {
+    if (isAdmin || reminders.length === 0) return;
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (Notification.permission !== 'granted') return;
+
+    const todayKey = new Date().toISOString().split('T')[0];
+    reminders.forEach(({ borrower, metrics }) => {
+      const notifKey = `bondly_notif_${borrower.id}_${todayKey}`;
+      try {
+        if (sessionStorage.getItem(notifKey)) return;
+        sessionStorage.setItem(notifKey, '1');
+        new Notification(`Bondly Reminder • ${borrower.name}`, {
+          body: `${metrics.reminderMessage}${
+            metrics.nextDueDateFormatted ? ` (${metrics.nextDueDateFormatted})` : ''
+          }`,
+          icon: '/icon-192.png',
+        });
+      } catch {
+        // ignore notification errors on restricted webviews
+      }
+    });
+  }, [isAdmin, reminders.length]);
+
+  const handleSelectReminder = (borrower) => {
+    setSearchQuery(borrower.bondNo || borrower.name || '');
+    setActiveTab('borrowers');
+  };
 
   const handleDeleteRegistration = async (req) => {
     try {
@@ -269,6 +309,8 @@ function AuthenticatedApp() {
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       alertCount={alertCount}
+      reminders={reminders}
+      onSelectReminder={handleSelectReminder}
       pendingApprovalsCount={pendingApprovalsCount}
     >
       {activeTab === 'dashboard' && (

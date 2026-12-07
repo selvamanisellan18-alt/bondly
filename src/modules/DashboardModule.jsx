@@ -34,7 +34,7 @@ export default function DashboardModule({
       return ym >= currentMonthYear;
     })
     .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
-  const alerts = enriched.filter((b) => b.metrics.isOverdue || b.metrics.isHighDuration);
+  const alerts = enriched.filter((b) => b.metrics.hasAlert);
 
   const donutData = [
     { name: 'Active Principal', value: totalActivePrincipal || 1 },
@@ -230,7 +230,22 @@ export default function DashboardModule({
               </div>
             ) : (
               enriched.slice(0, 6).map((b) => {
-                const isDue = b.metrics.isOverdue || b.metrics.isHighDuration;
+                const isOverdue = b.metrics.isOverdue;
+                const isDueSoon = !isOverdue && b.metrics.isDueSoon;
+                const badgeText = isOverdue
+                  ? 'OVERDUE'
+                  : isDueSoon
+                  ? b.metrics.daysUntilDue === 0
+                    ? 'DUE TODAY'
+                    : `DUE IN ${b.metrics.daysUntilDue}D`
+                  : b.metrics.isHighDuration
+                  ? 'DUE'
+                  : 'ACTIVE';
+                const badgeClass = isOverdue
+                  ? 'bg-red-50 text-red-700 border border-red-200'
+                  : isDueSoon || b.metrics.isHighDuration
+                  ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
                 return (
                   <div
                     key={b.id}
@@ -254,13 +269,9 @@ export default function DashboardModule({
                         </div>
                       </div>
                       <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${
-                          isDue
-                            ? 'bg-red-50 text-red-700 border border-red-200'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        }`}
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full whitespace-nowrap ${badgeClass}`}
                       >
-                        {isDue ? 'DUE' : 'ACTIVE'}
+                        {badgeText}
                       </span>
                     </div>
                   </div>

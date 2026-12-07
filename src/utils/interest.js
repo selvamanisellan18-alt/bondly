@@ -2,10 +2,51 @@
  * Exact Ooru Vatti (Private Lending) Days & Interest Calculation Utilities
  */
 
+export const REMINDER_LEAD_DAYS = {
+  yearly: 10,
+  monthly: 7,
+  weekly: 2,
+  daily: 0,
+};
+
+export function parseLocalDate(dateStr) {
+  if (!dateStr) return null;
+  const parts = String(dateStr).split('-').map(Number);
+  if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return null;
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+export function formatShortDate(date) {
+  if (!date) return '';
+  return date.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function addCyclesToDate(startDate, interestType, cycles) {
+  const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+  if (interestType === 'yearly') {
+    d.setFullYear(d.getFullYear() + cycles);
+  } else if (interestType === 'weekly') {
+    d.setDate(d.getDate() + cycles * 7);
+  } else if (interestType === 'daily') {
+    d.setDate(d.getDate() + cycles);
+  } else {
+    d.setMonth(d.getMonth() + cycles);
+  }
+  return d;
+}
+
 export function getDaysElapsed(startDateStr, referenceDate = new Date()) {
-  if (!startDateStr) return 0;
-  const start = new Date(startDateStr);
-  start.setHours(0, 0, 0, 0);
+  const start = parseLocalDate(startDateStr);
+  if (!start) return 0;
   const today = new Date(referenceDate);
   today.setHours(0, 0, 0, 0);
   const diffMs = today.getTime() - start.getTime();
@@ -32,7 +73,10 @@ export function calculateLoanMetrics(borrower, referenceDate = new Date()) {
   let monthlyEquivalent = periodInterest;
   let totalAccrued = 0;
 
-  if (interestType === 'daily') {
+  if (interestType === 'yearly') {
+    monthlyEquivalent = periodInterest / 12;
+    totalAccrued = Math.round((periodInterest / 365) * daysElapsed);
+  } else if (interestType === 'daily') {
     monthlyEquivalent = periodInterest * 30;
     totalAccrued = Math.round(periodInterest * daysElapsed);
   } else if (interestType === 'weekly') {
@@ -48,6 +92,23 @@ export function calculateLoanMetrics(borrower, referenceDate = new Date()) {
   const pendingInterest = Math.max(0, totalAccrued - totalInterestPaid);
   const totalPayable = principal + pendingInterest;
 
+  // Next due date & reminder window calculation
+  const start = parseLocalDate(borrower.startDate);
+  const today = new Date(referenceDate);
+  today.setHours(0, 0, 0, 0);
+
+  const paidCycles = periodInterest > 0 ? Math.floor(totalInterestPaid / periodInterest) : 0;
+  const nextDue = start ? addCyclesToDate(start, interestType, paidCycles + 1) : null;
+  const daysUntilDue = nextDue
+    ? Math.round((nextDue.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+    : null;
+
+  const reminderLeadDays =
+    REMINDER_LEAD_DAYS[interestType] !== undefined ? REMINDER_LEAD_DAYS[interestType] : 7;
+
+  const isDueSoon =
+    daysUntilDue !== null && daysUntilDue >= 0 && daysUntilDue <= reminderLeadDays;
+
   // Determine overdue / high-duration alert status
   const history = Array.isArray(borrower.paymentHistory) ? borrower.paymentHistory : [];
   const lastPaymentDate = history.length > 0
@@ -56,10 +117,29 @@ export function calculateLoanMetrics(borrower, referenceDate = new Date()) {
   const daysSinceLastPayment = getDaysElapsed(lastPaymentDate, referenceDate);
 
   const isOverdue =
-    (daysElapsed >= 35 && pendingInterest >= monthlyEquivalent) ||
-    (daysSinceLastPayment >= 45 && pendingInterest > 0);
+    (daysUntilDue !== null && daysUntilDue < 0) ||
+    (interestType === 'monthly' && daysElapsed >= 35 && pendingInterest >= monthlyEquivalent) ||
+    (daysSinceLastPayment >= 45 && pendingInterest > 0 && interestType !== 'yearly');
 
-  const isHighDuration = daysElapsed >= 180;
+  const isHighDuration = daysElapsed >= 180 && interestType !== 'yearly';
+
+  let reminderMessage = '';
+  const freqLabel =
+    interestType.charAt(0).toUpperCase() + interestType.slice(1);
+  if (isOverdue && daysUntilDue !== null && daysUntilDue < 0) {
+    const overdueDays = Math.abs(daysUntilDue);
+    reminderMessage = `${freqLabel} interest overdue by ${overdueDays} day${overdueDays === 1 ? '' : 's'}`;
+  } else if (isOverdue) {
+    reminderMessage = `${freqLabel} interest payment overdue`;
+  } else if (isDueSoon) {
+    if (daysUntilDue === 0) {
+      reminderMessage = `${freqLabel} interest due today`;
+    } else {
+      reminderMessage = `${freqLabel} interest due in ${daysUntilDue} day${daysUntilDue === 1 ? '' : 's'}`;
+    }
+  } else if (isHighDuration) {
+    reminderMessage = `Long-running bond (${formatDuration(daysElapsed)})`;
+  }
 
   return {
     principal,
@@ -74,8 +154,19 @@ export function calculateLoanMetrics(borrower, referenceDate = new Date()) {
     pendingInterest,
     totalPayable,
     daysSinceLastPayment,
+    nextDueDate: nextDue
+      ? `${nextDue.getFullYear()}-${String(nextDue.getMonth() + 1).padStart(2, '0')}-${String(
+          nextDue.getDate()
+        ).padStart(2, '0')}`
+      : null,
+    nextDueDateFormatted: formatShortDate(nextDue),
+    daysUntilDue,
+    reminderLeadDays,
+    isDueSoon,
     isOverdue,
     isHighDuration,
+    hasAlert: isDueSoon || isOverdue || isHighDuration,
+    reminderMessage,
   };
 }
 

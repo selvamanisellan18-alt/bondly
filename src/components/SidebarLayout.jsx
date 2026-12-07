@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   LayoutGrid,
   FilePlus2,
@@ -15,9 +15,12 @@ import {
   UserCircle2,
   Palette,
   ChevronRight,
+  Clock,
+  AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { formatINR } from '../utils/interest';
 
 const BASE_MENU_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', shortLabel: 'Home', breadcrumb: 'Overview', icon: LayoutGrid },
@@ -40,6 +43,8 @@ export default function SidebarLayout({
   searchQuery,
   onSearchChange,
   alertCount = 0,
+  reminders = [],
+  onSelectReminder,
   pendingApprovalsCount = 0,
   children,
 }) {
@@ -48,6 +53,32 @@ export default function SidebarLayout({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifPermission, setNotifPermission] = useState(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
+  );
+  const notifRef = useRef(null);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const handleOutside = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [notifOpen]);
+
+  const handleEnableDeviceAlerts = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    try {
+      const perm = await Notification.requestPermission();
+      setNotifPermission(perm);
+    } catch {
+      // ignore permission errors
+    }
+  };
 
   const MENU_ITEMS = isAdmin ? ADMIN_MENU_ITEMS : BASE_MENU_ITEMS;
 
@@ -265,16 +296,123 @@ export default function SidebarLayout({
           {/* Right Controls: Bell + Profile */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {!isAdmin && (
-              <button
-                onClick={() => handleSelect('borrowers')}
-                className="relative w-9 h-9 rounded-full bg-stone-100 border border-stone-200/80 flex items-center justify-center text-stone-600 hover:text-stone-900"
-                title="Overdue & Due Alerts"
-              >
-                <Bell className="w-4 h-4" />
-                {alertCount > 0 && (
-                  <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white" />
+              <div className="relative" ref={notifRef}>
+                <button
+                  type="button"
+                  onClick={() => setNotifOpen((prev) => !prev)}
+                  className="relative w-9 h-9 rounded-full bg-stone-100 border border-stone-200/80 flex items-center justify-center text-stone-600 hover:text-stone-900"
+                  title="Due & Upcoming Reminders"
+                  aria-label="Notifications"
+                >
+                  <Bell className="w-4 h-4" />
+                  {alertCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
+                      {alertCount > 9 ? '9+' : alertCount}
+                    </span>
+                  )}
+                </button>
+
+                {notifOpen && (
+                  <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-14 sm:top-11 sm:w-88 bg-white rounded-2xl border border-stone-200 shadow-xl z-50 overflow-hidden">
+                    <div className="px-4 py-3 border-b border-stone-100 flex items-center justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-stone-900 text-sm">Reminders</div>
+                        <div className="text-[11px] text-stone-500">
+                          {alertCount === 0
+                            ? 'All interest payments up to date'
+                            : `${alertCount} upcoming or overdue`}
+                        </div>
+                      </div>
+                      {notifPermission === 'default' && (
+                        <button
+                          type="button"
+                          onClick={handleEnableDeviceAlerts}
+                          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700"
+                        >
+                          Enable Alerts
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="max-h-80 overflow-y-auto divide-y divide-stone-100">
+                      {reminders.length === 0 ? (
+                        <div className="p-6 text-center text-xs text-stone-500">
+                          No upcoming dues right now. Yearly (10d) &amp; Monthly (7d) reminders appear here automatically.
+                        </div>
+                      ) : (
+                        reminders.map(({ borrower, metrics }) => (
+                          <button
+                            key={borrower.id}
+                            type="button"
+                            onClick={() => {
+                              setNotifOpen(false);
+                              if (onSelectReminder) {
+                                onSelectReminder(borrower);
+                              } else {
+                                handleSelect('borrowers');
+                              }
+                            }}
+                            className="w-full text-left px-4 py-3 hover:bg-stone-50 transition-colors flex items-start gap-2.5"
+                          >
+                            <div
+                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                                metrics.isOverdue
+                                  ? 'bg-red-50 text-red-600 border border-red-200'
+                                  : 'bg-amber-50 text-amber-600 border border-amber-200'
+                              }`}
+                            >
+                              {metrics.isOverdue ? (
+                                <AlertCircle className="w-3.5 h-3.5" />
+                              ) : (
+                                <Clock className="w-3.5 h-3.5" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-bold text-stone-900 text-xs break-words">
+                                  {borrower.name}
+                                </span>
+                                <span className="text-[11px] font-bold text-stone-800 tabular-nums whitespace-nowrap">
+                                  {formatINR(metrics.periodInterest)}
+                                </span>
+                              </div>
+                              <div
+                                className={`text-[11px] font-semibold ${
+                                  metrics.isOverdue ? 'text-red-600' : 'text-amber-700'
+                                }`}
+                              >
+                                {metrics.reminderMessage}
+                              </div>
+                              <div className="text-[10px] text-stone-500 flex items-center justify-between gap-2">
+                                <span>{borrower.bondNo}</span>
+                                {metrics.nextDueDateFormatted && (
+                                  <span>Due: {metrics.nextDueDateFormatted}</span>
+                                )}
+                              </div>
+                            </div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+
+                    {reminders.length > 0 && (
+                      <div className="px-4 py-2.5 border-t border-stone-100 bg-stone-50/70">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNotifOpen(false);
+                            handleSelect('borrowers');
+                          }}
+                          className="w-full text-center text-xs font-semibold hover:underline"
+                          style={{ color: theme.accentText }}
+                        >
+                          Open Active Borrowers
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 )}
-              </button>
+              </div>
             )}
 
             <button

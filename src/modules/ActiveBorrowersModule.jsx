@@ -64,7 +64,7 @@ export default function ActiveBorrowersModule({
       b.name?.toLowerCase().includes(search.toLowerCase()) ||
       b.phone?.includes(search) ||
       b.bondNo?.toLowerCase().includes(search.toLowerCase());
-    const matchesFilter = filterMode === 'all' || b.metrics.isOverdue || b.metrics.isHighDuration;
+    const matchesFilter = filterMode === 'all' || b.metrics.hasAlert;
     return matchesSearch && matchesFilter;
   });
 
@@ -170,7 +170,7 @@ export default function ActiveBorrowersModule({
                 : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
             }`}
           >
-            Alerts ({enriched.filter((b) => b.metrics.isOverdue || b.metrics.isHighDuration).length})
+            Alerts ({enriched.filter((b) => b.metrics.hasAlert).length})
           </button>
         </div>
       </div>
@@ -196,17 +196,27 @@ export default function ActiveBorrowersModule({
                       <span className="text-[11px] font-mono bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded-md border border-zinc-200">
                         {b.bondNo}
                       </span>
-                      {m.isOverdue && (
+                      {m.isOverdue ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full">
-                          <AlertCircle className="w-3 h-3" /> Due
+                          <AlertCircle className="w-3 h-3" /> Overdue
                         </span>
-                      )}
+                      ) : m.isDueSoon ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full">
+                          <AlertCircle className="w-3 h-3" />
+                          {m.daysUntilDue === 0 ? 'Due Today' : `Due in ${m.daysUntilDue}d`}
+                        </span>
+                      ) : null}
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-zinc-500 mt-1">
+                    <div className="flex items-center flex-wrap gap-x-3 gap-y-0.5 text-xs text-zinc-500 mt-1">
                       <span className="inline-flex items-center gap-1">
                         <Phone className="w-3 h-3" /> {b.phone}
                       </span>
                       <span>Started: {b.startDate}</span>
+                      {m.nextDueDateFormatted && (
+                        <span className="font-medium text-zinc-700">
+                          Next Due: {m.nextDueDateFormatted}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="text-right">
@@ -519,6 +529,7 @@ export default function ActiveBorrowersModule({
                     className="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm bg-white"
                   >
                     <option value="monthly">Monthly Fixed %</option>
+                    <option value="yearly">Yearly Fixed %</option>
                     <option value="weekly">Weekly Collection %</option>
                     <option value="daily">Daily Collection %</option>
                   </select>

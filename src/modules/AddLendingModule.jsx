@@ -233,6 +233,7 @@ export default function AddLendingModule({ lenderProfile, onAddBorrower }) {
                 className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
               >
                 <option value="monthly">Monthly Fixed %</option>
+                <option value="yearly">Yearly Fixed %</option>
                 <option value="weekly">Weekly Collection %</option>
                 <option value="daily">Daily Collection %</option>
               </select>
@@ -339,7 +340,9 @@ export default function AddLendingModule({ lenderProfile, onAddBorrower }) {
             </div>
             <div className="flex justify-between pt-2 border-t border-zinc-100">
               <span className="text-zinc-600 font-medium">
-                {form.interestType === 'monthly'
+                {form.interestType === 'yearly'
+                  ? 'Yearly Interest'
+                  : form.interestType === 'monthly'
                   ? 'Monthly Interest'
                   : form.interestType === 'weekly'
                   ? 'Weekly Interest'
@@ -347,6 +350,18 @@ export default function AddLendingModule({ lenderProfile, onAddBorrower }) {
               </span>
               <span className="font-bold text-zinc-900 text-base tabular-nums">
                 {formatINR(periodInterest)}
+              </span>
+            </div>
+            <div className="flex justify-between text-xs pt-1">
+              <span className="text-zinc-500">Auto Reminder</span>
+              <span className="font-semibold text-amber-700">
+                {form.interestType === 'yearly'
+                  ? '10 days before due'
+                  : form.interestType === 'monthly'
+                  ? '7 days (1 wk) before due'
+                  : form.interestType === 'weekly'
+                  ? '2 days before due'
+                  : 'On due date'}
               </span>
             </div>
           </div>
