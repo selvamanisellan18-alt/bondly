@@ -3,12 +3,12 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyDgqFlCYl9oz4ANGUpif98DJUk7OUUh_Ik',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'sellan-bondify.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'sellan-bondify',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'sellan-bondify.firebasestorage.app',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '350594226405',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:350594226405:web:7d77b8a8fe80814f1f1c0c',
 };
 
 export const isFirebaseConfigured = Boolean(

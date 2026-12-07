@@ -179,7 +179,7 @@ export default function LoginScreen() {
 
             <button
               type="submit"
-              disabled={submitting || !isFirebaseConfigured}
+              disabled={submitting}
               className="w-full btn-brand font-semibold py-2.5 rounded-xl text-sm shadow-sm mt-1"
             >
               {submitting

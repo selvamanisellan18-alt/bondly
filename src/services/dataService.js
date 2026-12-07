@@ -16,7 +16,7 @@ const DEFAULT_PROFILE = {
   signatureBase64: '',
 };
 
-const PROJECT_ID = import.meta.env.VITE_FIREBASE_PROJECT_ID;
+const PROJECT_ID = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'sellan-bondify';
 const FIRESTORE_BASE = PROJECT_ID
   ? `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`
   : '';
