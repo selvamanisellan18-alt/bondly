@@ -30,13 +30,58 @@ import {
   updateRegistrationStatus,
 } from './services/dataService';
 
+const ADMIN_TABS = ['approvals', 'settings'];
+const USER_TABS = ['dashboard', 'new-lending', 'borrowers', 'settlement', 'revenue', 'settings'];
+
+function getSavedTab(isAdmin, uid) {
+  const validTabs = isAdmin ? ADMIN_TABS : USER_TABS;
+  const fallback = isAdmin ? 'approvals' : 'dashboard';
+  if (typeof window === 'undefined') return fallback;
+
+  const hashTab = window.location.hash.replace('#', '').trim();
+  if (validTabs.includes(hashTab)) return hashTab;
+
+  try {
+    const stored = localStorage.getItem(`bondly_active_tab_${uid || 'default'}`);
+    if (stored && validTabs.includes(stored)) return stored;
+  } catch {
+    // ignore storage errors
+  }
+  return fallback;
+}
+
 function AuthenticatedApp() {
   const { user, isAdmin, isDemo } = useAuth();
   const toast = useToast();
-  const [activeTab, setActiveTab] = useState(isAdmin ? 'approvals' : 'dashboard');
+  const [activeTab, setActiveTab] = useState(() => getSavedTab(isAdmin, user?.uid));
 
   useEffect(() => {
-    setActiveTab(isAdmin ? 'approvals' : 'dashboard');
+    const validTabs = isAdmin ? ADMIN_TABS : USER_TABS;
+    setActiveTab((prev) => (validTabs.includes(prev) ? prev : getSavedTab(isAdmin, user?.uid)));
+  }, [isAdmin, user?.uid]);
+
+  useEffect(() => {
+    if (!activeTab) return;
+    try {
+      localStorage.setItem(`bondly_active_tab_${user?.uid || 'default'}`, activeTab);
+    } catch {
+      // ignore storage errors
+    }
+    if (typeof window !== 'undefined' && window.location.hash !== `#${activeTab}`) {
+      window.history.replaceState(null, '', `#${activeTab}`);
+    }
+  }, [activeTab, user?.uid]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const validTabs = isAdmin ? ADMIN_TABS : USER_TABS;
+      const hashTab = window.location.hash.replace('#', '').trim();
+      if (validTabs.includes(hashTab)) {
+        setActiveTab(hashTab);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, [isAdmin]);
   const [searchQuery, setSearchQuery] = useState('');
   const [borrowers, setBorrowers] = useState([]);
