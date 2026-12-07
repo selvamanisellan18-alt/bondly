@@ -197,7 +197,7 @@ export default function AdminApprovalsModule({ requests, onDecision, onDelete })
                         {status}
                       </span>
                     </div>
-                    <p className="text-xs text-stone-500 truncate">{req.email}</p>
+                    <p className="text-xs text-stone-500 break-all">{req.email}</p>
                   </div>
 
                   <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">

@@ -186,7 +186,7 @@ export default function DashboardModule({
                 style={{ backgroundColor: theme.primary }}
               />
               <div className="min-w-0">
-                <div className="text-stone-500 truncate">Principal</div>
+                <div className="text-stone-500">Principal</div>
                 <div className="font-bold text-stone-900 tabular-nums">
                   {formatINR(totalActivePrincipal)}
                 </div>
@@ -195,7 +195,7 @@ export default function DashboardModule({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-stone-300 shrink-0" />
               <div className="min-w-0">
-                <div className="text-stone-500 truncate">Interest Earned</div>
+                <div className="text-stone-500">Interest Earned</div>
                 <div className="font-bold text-stone-900 tabular-nums">
                   {formatINR(totalRevenue)}
                 </div>
@@ -229,10 +229,10 @@ export default function DashboardModule({
                   <div
                     key={b.id}
                     onClick={() => onSelectForSettlement(b.id)}
-                    className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-stone-50 cursor-pointer transition-colors"
+                    className="px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 sm:gap-4 hover:bg-stone-50 cursor-pointer transition-colors"
                   >
                     <div className="min-w-0">
-                      <div className="font-bold text-stone-900 text-sm truncate">
+                      <div className="font-bold text-stone-900 text-sm break-words">
                         {b.bondNo} <span className="font-medium text-stone-500">• {b.name}</span>
                       </div>
                       <div className="text-xs text-stone-500 mt-0.5 tabular-nums">

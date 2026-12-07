@@ -369,31 +369,31 @@ export default function RevenueModule({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-stone-100 text-xs">
+          <div className="grid grid-cols-1 min-[440px]:grid-cols-3 gap-2 pt-3 border-t border-stone-100 text-xs">
             <div className="bg-stone-50 rounded-xl p-2.5">
               <div className="flex items-center gap-1.5 text-stone-500">
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: theme.primary }} />
-                <span className="truncate">Principal</span>
+                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: theme.primary }} />
+                <span>Principal</span>
               </div>
-              <div className="font-bold text-stone-900 mt-1 tabular-nums">
+              <div className="font-bold text-stone-900 mt-1 tabular-nums whitespace-nowrap">
                 {formatINR(stats.activePrincipal)}
               </div>
             </div>
             <div className="bg-emerald-50/60 rounded-xl p-2.5">
               <div className="flex items-center gap-1.5 text-emerald-700">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span className="truncate">Profit</span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                <span>Profit</span>
               </div>
-              <div className="font-bold text-emerald-800 mt-1 tabular-nums">
+              <div className="font-bold text-emerald-800 mt-1 tabular-nums whitespace-nowrap">
                 {formatINR(stats.totalRevenue)}
               </div>
             </div>
             <div className="bg-amber-50/70 rounded-xl p-2.5">
               <div className="flex items-center gap-1.5 text-amber-700">
-                <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <span className="truncate">Pending</span>
+                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                <span>Pending</span>
               </div>
-              <div className="font-bold text-amber-800 mt-1 tabular-nums">
+              <div className="font-bold text-amber-800 mt-1 tabular-nums whitespace-nowrap">
                 {formatINR(stats.totalPending)}
               </div>
             </div>
@@ -418,7 +418,7 @@ export default function RevenueModule({
                   className="p-3 rounded-xl bg-stone-50 border border-stone-200/60 flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <div className="font-semibold text-stone-900 text-xs truncate">{b.name}</div>
+                    <div className="font-semibold text-stone-900 text-xs break-words">{b.name}</div>
                     <div className="text-[11px] text-stone-500 tabular-nums">
                       Principal: {formatINR(b.metrics.principal)} ({b.interestRate}%)
                     </div>
@@ -458,7 +458,51 @@ export default function RevenueModule({
               ))}
             </div>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile Card Ledger (all columns visible without horizontal scroll) */}
+          <div className="sm:hidden divide-y divide-stone-100">
+            {filteredLogs.length === 0 ? (
+              <div className="px-4 py-8 text-center text-sm text-stone-500">
+                No revenue logs match this filter.
+              </div>
+            ) : (
+              filteredLogs.slice(0, 20).map((log) => (
+                <div key={log.id} className="p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <div className="font-semibold text-stone-900 text-sm break-words">
+                      {log.borrowerName}
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs text-stone-500 tabular-nums">{log.date}</span>
+                      <span
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          log.type === 'SETTLEMENT'
+                            ? 'bg-stone-100 text-stone-800 border border-stone-200'
+                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        }`}
+                      >
+                        {log.type}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-bold text-sm text-emerald-700 tabular-nums whitespace-nowrap">
+                      +{formatINR(log.amount)}
+                    </span>
+                    <button
+                      onClick={() => onDeleteRevenueLog(log.id)}
+                      className="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50"
+                      title="Delete log"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table Ledger */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-stone-50 text-xs text-stone-500 uppercase">
                 <tr>
