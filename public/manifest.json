@@ -1,11 +1,13 @@
 {
+  "id": "/",
   "name": "Bondly",
   "short_name": "Bondly",
   "description": "Private Money Lending, Digital Bond Agreements, Live Interest Tracking & Settlement Payslip System.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#fafafa",
-  "theme_color": "#18181b",
+  "background_color": "#f8f7f3",
+  "theme_color": "#9c744c",
   "orientation": "portrait-primary",
   "icons": [
     {
