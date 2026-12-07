@@ -51,7 +51,6 @@ export default function RevenueModule({
 
   const currentMonthIdx = new Date().getMonth();
   const currentMonthYear = getCurrentMonthYear();
-  const startMonthIdx = selectedYear === currentYear ? currentMonthIdx : 0;
 
   const activeRevenueLogs = useMemo(
     () =>
@@ -86,15 +85,37 @@ export default function RevenueModule({
         : 0;
 
     let runningCumulative = 0;
-    const monthlySeries = MONTHS.slice(startMonthIdx).map((label, offset) => {
-      const idx = startMonthIdx + offset;
-      const ym = `${selectedYear}-${String(idx + 1).padStart(2, '0')}`;
+    let seriesMonths = [];
+    if (selectedYear === currentYear) {
+      const count = Math.max(6, 12 - currentMonthIdx);
+      const baseYear = Number(currentYear);
+      for (let i = 0; i < count; i++) {
+        const totalIdx = currentMonthIdx + i;
+        const y = baseYear + Math.floor(totalIdx / 12);
+        const mIdx = totalIdx % 12;
+        const ym = `${y}-${String(mIdx + 1).padStart(2, '0')}`;
+        const label = y === baseYear ? MONTHS[mIdx] : `${MONTHS[mIdx]} '${String(y).slice(-2)}`;
+        seriesMonths.push({ ym, label });
+      }
+    } else {
+      seriesMonths = MONTHS.map((m, idx) => ({
+        ym: `${selectedYear}-${String(idx + 1).padStart(2, '0')}`,
+        label: m,
+      }));
+    }
+
+    const monthlySeries = seriesMonths.map(({ ym, label }) => {
       const collected = activeRevenueLogs
         .filter((r) => r.monthYear === ym)
         .reduce((s, r) => s + (Number(r.amount) || 0), 0);
       runningCumulative += collected;
       return { month: label, collected, cumulative: runningCumulative };
     });
+
+    const chartRangeLabel =
+      seriesMonths.length > 1
+        ? `${seriesMonths[0].label} to ${seriesMonths[seriesMonths.length - 1].label}`
+        : seriesMonths[0]?.label || '';
 
     const donutData = [
       { name: 'Active Principal', value: activePrincipal || 1 },
@@ -116,10 +137,11 @@ export default function RevenueModule({
       yieldPercent,
       collectionProgress,
       monthlySeries,
+      chartRangeLabel,
       donutData,
       topBorrowers,
     };
-  }, [borrowers, activeRevenueLogs, selectedYear, currentMonthYear, startMonthIdx]);
+  }, [borrowers, activeRevenueLogs, selectedYear, currentYear, currentMonthIdx, currentMonthYear]);
 
   const pieColors = [theme.primary, '#10b981', '#f59e0b'];
 
@@ -266,7 +288,7 @@ export default function RevenueModule({
             <div>
               <h3 className="font-bold text-stone-900 text-base">Monthly Interest Cashflow</h3>
               <p className="text-xs text-stone-500">
-                {MONTHS[startMonthIdx]} to Dec interest &amp; settlement earnings
+                {stats.chartRangeLabel} interest &amp; settlement earnings
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -312,10 +334,11 @@ export default function RevenueModule({
                   <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#78716c' }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 12, fill: '#78716c' }} axisLine={false} tickLine={false} />
                   <Tooltip
+                    cursor={{ fill: 'rgba(156, 116, 76, 0.08)' }}
                     formatter={(value) => [formatINR(value), 'Collected']}
                     contentStyle={{ borderRadius: '12px', border: '1px solid #e7e5e4', fontSize: '12px' }}
                   />
-                  <Bar dataKey="collected" fill={theme.primary} radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="collected" fill={theme.primary} radius={[6, 6, 0, 0]} maxBarSize={44} />
                 </BarChart>
               ) : (
                 <AreaChart data={stats.monthlySeries}>
