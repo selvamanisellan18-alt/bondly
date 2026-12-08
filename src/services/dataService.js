@@ -167,6 +167,23 @@ export async function saveLenderProfile(isDemo, uid = 'default', profileData) {
 }
 
 // --- BORROWERS (FULL CRUD via Firestore REST — zero WebChannel CORS errors) ---
+const BORROWERS_CACHE_KEY = 'bondly_cache_borrowers';
+
+async function fetchAllCollectionDocs(collectionPath) {
+  const allDocs = [];
+  let pageToken = '';
+  do {
+    const sep = collectionPath.includes('?') ? '&' : '?';
+    const tokenParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+    const data = await firestoreFetch(`${collectionPath}${sep}pageSize=200${tokenParam}`);
+    if (Array.isArray(data?.documents)) {
+      allDocs.push(...data.documents);
+    }
+    pageToken = data?.nextPageToken || '';
+  } while (pageToken);
+  return allDocs;
+}
+
 export function subscribeBorrowers(isDemo, callback, onError) {
   if (isDemo || !FIRESTORE_BASE) {
     const emit = () => callback(readLocal(STORAGE_KEYS.BORROWERS, SEED_BORROWERS));
@@ -179,13 +196,31 @@ export function subscribeBorrowers(isDemo, callback, onError) {
   }
 
   let active = true;
+  // Emit cached borrowers immediately for instant load on slow mobile networks
+  try {
+    const cachedRaw = localStorage.getItem(BORROWERS_CACHE_KEY);
+    if (cachedRaw) {
+      const cached = JSON.parse(cachedRaw);
+      if (Array.isArray(cached) && cached.length > 0) {
+        callback(cached);
+      }
+    }
+  } catch {
+    // ignore cache read errors
+  }
+
   const load = async () => {
     try {
-      const data = await firestoreFetch('/borrowers?pageSize=200');
+      const docs = await fetchAllCollectionDocs('/borrowers');
       if (!active) return;
-      const items = (data?.documents || [])
+      const items = docs
         .map((d) => ({ id: extractDocId(d.name), ...fromFirestoreFields(d.fields) }))
         .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
+      try {
+        localStorage.setItem(BORROWERS_CACHE_KEY, JSON.stringify(items));
+      } catch {
+        // ignore storage quota errors
+      }
       callback(items);
     } catch (err) {
       if (active) onError?.(err);
