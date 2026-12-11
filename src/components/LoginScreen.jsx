@@ -96,14 +96,15 @@ export default function LoginScreen() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#efe7db] via-[#faf8f4] to-[#e4d5c0] flex items-center justify-center p-4 sm:p-6">
-      {/* Subtle Ambient Orbs for Glass Refraction */}
-      <div className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#9c744c]/25 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#85613e]/20 blur-3xl" />
-      <div className="pointer-events-none absolute top-1/2 left-1/3 w-64 h-64 rounded-full bg-white/60 blur-3xl" />
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#e5d4be] via-[#f4ede2] to-[#d7be9e] flex items-center justify-center p-4 sm:p-6">
+      {/* Ambient Orbs & Light Shapes for Rich Glass Refraction */}
+      <div className="pointer-events-none absolute -top-20 -left-20 w-96 h-96 rounded-full bg-[#9c744c]/35 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-20 w-[28rem] h-[28rem] rounded-full bg-[#7c5633]/30 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-gradient-to-tr from-[#b88b5e]/30 via-white/50 to-[#9c744c]/25 blur-2xl" />
+      <div className="pointer-events-none absolute top-16 right-1/4 w-48 h-48 rounded-full bg-white/50 blur-2xl" />
 
-      {/* Frosted Glass Card */}
-      <div className="relative z-10 w-full max-w-[370px] rounded-3xl bg-white/55 backdrop-blur-xl border border-white/75 shadow-[0_20px_50px_rgba(60,40,20,0.12)] p-7 sm:p-8">
+      {/* Transparent Frosted Glass Card */}
+      <div className="relative z-10 w-full max-w-[370px] rounded-3xl bg-white/28 backdrop-blur-2xl backdrop-saturate-150 border border-white/60 ring-1 ring-inset ring-white/45 shadow-[0_24px_64px_rgba(72,48,24,0.18)] p-7 sm:p-8">
         <div className="space-y-5">
           {/* Minimal Brand Title */}
           <div className="flex items-center justify-center gap-2.5">
@@ -142,7 +143,7 @@ export default function LoginScreen() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Full Name"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/70 border border-stone-200/80 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400 transition-colors"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/45 backdrop-blur-md border border-white/65 text-sm text-stone-900 placeholder:text-stone-500 focus:outline-none focus:bg-white/75 focus:border-[#9c744c]/60 transition-colors"
               />
             )}
 
@@ -156,7 +157,7 @@ export default function LoginScreen() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={mode === 'login' ? 'Email or Username' : 'Email'}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white/70 border border-stone-200/80 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white/45 backdrop-blur-md border border-white/65 text-sm text-stone-900 placeholder:text-stone-500 focus:outline-none focus:bg-white/75 focus:border-[#9c744c]/60 transition-colors"
             />
 
             {mode !== 'reset' && (
@@ -171,12 +172,12 @@ export default function LoginScreen() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'register' ? 'Create Password' : 'Password'}
-                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-white/70 border border-stone-200/80 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400 transition-colors"
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-white/45 backdrop-blur-md border border-white/65 text-sm text-stone-900 placeholder:text-stone-500 focus:outline-none focus:bg-white/75 focus:border-[#9c744c]/60 transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-800"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -192,7 +193,7 @@ export default function LoginScreen() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm Password"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/70 border border-stone-200/80 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400 transition-colors"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/45 backdrop-blur-md border border-white/65 text-sm text-stone-900 placeholder:text-stone-500 focus:outline-none focus:bg-white/75 focus:border-[#9c744c]/60 transition-colors"
               />
             )}
 
