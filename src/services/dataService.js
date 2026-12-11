@@ -75,17 +75,31 @@ function extractDocId(name = '') {
   return parts[parts.length - 1] || '';
 }
 
-async function firestoreFetch(path, options = {}) {
+async function firestoreFetch(path, options = {}, attempt = 0) {
   const token = await getValidIdToken();
 
-  const res = await fetch(`${FIRESTORE_BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-      ...(options.headers || {}),
-    },
-  });
+  let res;
+  try {
+    res = await fetch(`${FIRESTORE_BASE}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...(options.headers || {}),
+      },
+    });
+  } catch (err) {
+    if (attempt < 1) {
+      await new Promise((r) => setTimeout(r, 400));
+      return firestoreFetch(path, options, attempt + 1);
+    }
+    throw err;
+  }
+
+  if ([502, 503, 504].includes(res.status) && attempt < 1) {
+    await new Promise((r) => setTimeout(r, 400));
+    return firestoreFetch(path, options, attempt + 1);
+  }
 
   if (res.status === 404 && options.allowNotFound) {
     return null;
