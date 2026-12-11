@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { calculateLoanMetrics, formatINR, getCurrentMonthYear } from '../utils/interest';
 import { useTheme } from '../contexts/ThemeContext';
+import ConfirmModal from '../components/ConfirmModal';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -41,6 +42,8 @@ export default function RevenueModule({
   const [chartMode, setChartMode] = useState('bar'); // 'bar' | 'area'
   const [logFilter, setLogFilter] = useState('ALL'); // 'ALL' | 'INTEREST' | 'SETTLEMENT'
   const [showAddModal, setShowAddModal] = useState(false);
+  const [deleteLogTarget, setDeleteLogTarget] = useState(null);
+  const [deletingLog, setDeletingLog] = useState(false);
   const [entryForm, setEntryForm] = useState({
     borrowerName: '',
     amount: '',
@@ -520,7 +523,7 @@ export default function RevenueModule({
                       +{formatINR(log.amount)}
                     </span>
                     <button
-                      onClick={() => onDeleteRevenueLog(log.id)}
+                      onClick={() => setDeleteLogTarget(log)}
                       className="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50"
                       title="Delete log"
                     >
@@ -572,7 +575,7 @@ export default function RevenueModule({
                       </td>
                       <td className="px-5 py-3 text-right">
                         <button
-                          onClick={() => onDeleteRevenueLog(log.id)}
+                          onClick={() => setDeleteLogTarget(log)}
                           className="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50"
                           title="Delete log"
                         >
@@ -587,6 +590,33 @@ export default function RevenueModule({
           </div>
         </div>
       </div>
+
+      {/* Delete Revenue Entry Confirmation Modal */}
+      <ConfirmModal
+        open={Boolean(deleteLogTarget)}
+        title="Delete Entry?"
+        message={
+          deleteLogTarget
+            ? `Remove ${deleteLogTarget.borrowerName || 'this entry'} (+${formatINR(
+                deleteLogTarget.amount
+              )} on ${deleteLogTarget.date}) from the ledger?`
+            : ''
+        }
+        confirmLabel="Confirm Delete"
+        variant="danger"
+        busy={deletingLog}
+        onConfirm={async () => {
+          if (!deleteLogTarget) return;
+          setDeletingLog(true);
+          try {
+            await onDeleteRevenueLog(deleteLogTarget.id);
+            setDeleteLogTarget(null);
+          } finally {
+            setDeletingLog(false);
+          }
+        }}
+        onCancel={() => setDeleteLogTarget(null)}
+      />
 
       {/* Add Manual Revenue Entry Modal */}
       {showAddModal && (

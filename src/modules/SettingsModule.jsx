@@ -4,6 +4,7 @@ import SignaturePadBox from '../components/SignaturePadBox';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { useTheme } from '../contexts/ThemeContext';
+import ConfirmModal from '../components/ConfirmModal';
 
 export default function SettingsModule({ lenderProfile, onSaveProfile }) {
   const { isDemo, user, changePassword, changeEmail } = useAuth();
@@ -13,6 +14,7 @@ export default function SettingsModule({ lenderProfile, onSaveProfile }) {
 
   const [profile, setProfile] = useState(lenderProfile);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [confirmRemoveAvatar, setConfirmRemoveAvatar] = useState(false);
 
   const [newEmail, setNewEmail] = useState(user?.email || '');
   const [newPassword, setNewPassword] = useState('');
@@ -123,7 +125,7 @@ export default function SettingsModule({ lenderProfile, onSaveProfile }) {
             {profile.avatarBase64 && (
               <button
                 type="button"
-                onClick={() => setProfile({ ...profile, avatarBase64: '' })}
+                onClick={() => setConfirmRemoveAvatar(true)}
                 className="p-2 rounded-xl bg-stone-100 hover:bg-red-50 text-red-500 transition-colors"
                 title="Remove image"
               >
@@ -298,6 +300,19 @@ export default function SettingsModule({ lenderProfile, onSaveProfile }) {
           </button>
         </form>
       </div>
+
+      <ConfirmModal
+        open={confirmRemoveAvatar}
+        title="Remove Image?"
+        message="Are you sure you want to remove your profile picture?"
+        confirmLabel="Confirm Remove"
+        variant="danger"
+        onConfirm={() => {
+          setProfile({ ...profile, avatarBase64: '' });
+          setConfirmRemoveAvatar(false);
+        }}
+        onCancel={() => setConfirmRemoveAvatar(false)}
+      />
     </div>
   );
 }

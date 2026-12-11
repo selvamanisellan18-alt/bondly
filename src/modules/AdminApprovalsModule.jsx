@@ -9,12 +9,14 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
+import ConfirmModal from '../components/ConfirmModal';
 
 export default function AdminApprovalsModule({ requests, onDecision, onDelete }) {
   const { theme } = useTheme();
   const [filter, setFilter] = useState('all'); // 'all' | 'pending' | 'allowed' | 'rejected'
   const [search, setSearch] = useState('');
   const [busyId, setBusyId] = useState('');
+  const [deleteReqTarget, setDeleteReqTarget] = useState(null);
 
   const pendingCount = requests.filter((r) => r.status === 'pending').length;
   const allowedCount = requests.filter((r) => r.status === 'allowed').length;
@@ -222,14 +224,7 @@ export default function AdminApprovalsModule({ requests, onDecision, onDelete })
                     <button
                       type="button"
                       disabled={isBusy}
-                      onClick={async () => {
-                        setBusyId(id);
-                        try {
-                          await onDelete(req);
-                        } finally {
-                          setBusyId('');
-                        }
-                      }}
+                      onClick={() => setDeleteReqTarget(req)}
                       title="Delete user"
                       className="p-2 rounded-xl border border-stone-200 text-stone-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-40 transition-colors shrink-0"
                     >
@@ -242,6 +237,31 @@ export default function AdminApprovalsModule({ requests, onDecision, onDelete })
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        open={Boolean(deleteReqTarget)}
+        title="Delete User?"
+        message={
+          deleteReqTarget
+            ? `Remove ${deleteReqTarget.name} (${deleteReqTarget.email}) from the access list?`
+            : ''
+        }
+        confirmLabel="Confirm Delete"
+        variant="danger"
+        busy={Boolean(deleteReqTarget && busyId === (deleteReqTarget.id || deleteReqTarget.uid))}
+        onConfirm={async () => {
+          if (!deleteReqTarget) return;
+          const targetId = deleteReqTarget.id || deleteReqTarget.uid;
+          setBusyId(targetId);
+          try {
+            await onDelete(deleteReqTarget);
+            setDeleteReqTarget(null);
+          } finally {
+            setBusyId('');
+          }
+        }}
+        onCancel={() => setDeleteReqTarget(null)}
+      />
     </div>
   );
 }

@@ -18,6 +18,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { calculateLoanMetrics, formatINR } from '../utils/interest';
+import ConfirmModal from '../components/ConfirmModal';
 import {
   generateBondPDF,
   generateInterestReceiptPDF,
@@ -41,7 +42,9 @@ export default function ActiveBorrowersModule({
   const [payModalBorrower, setPayModalBorrower] = useState(null);
   const [historyModalBorrower, setHistoryModalBorrower] = useState(null);
   const [editModalBorrower, setEditModalBorrower] = useState(null);
+  const [confirmEditUpdate, setConfirmEditUpdate] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deletePaymentTarget, setDeletePaymentTarget] = useState(null);
 
   const [payAmount, setPayAmount] = useState('');
   const [payDate, setPayDate] = useState(new Date().toISOString().split('T')[0]);
@@ -200,13 +203,30 @@ export default function ActiveBorrowersModule({
     }
   };
 
-  const handleEditSubmit = async (e) => {
+  const handleEditSubmit = (e) => {
     e.preventDefault();
+    if (!editModalBorrower) return;
+    setConfirmEditUpdate(true);
+  };
+
+  const handleConfirmEditUpdate = async () => {
     if (!editModalBorrower) return;
     setSubmitting(true);
     try {
       await onUpdateBorrower(editModalBorrower.id, editForm);
+      setConfirmEditUpdate(false);
       setEditModalBorrower(null);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleConfirmDeletePayment = async () => {
+    if (!deletePaymentTarget) return;
+    setSubmitting(true);
+    try {
+      await onDeleteInterestPayment(deletePaymentTarget.borrower, deletePaymentTarget.payment.id);
+      setDeletePaymentTarget(null);
     } finally {
       setSubmitting(false);
     }
@@ -811,33 +831,52 @@ export default function ActiveBorrowersModule({
       )}
 
       {/* Delete Borrower Confirmation Modal */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl border border-zinc-200">
-            <h3 className="font-bold text-zinc-900 text-base">Delete Borrower Record?</h3>
-            <p className="text-xs text-zinc-500 leading-relaxed">
-              Are you sure you want to permanently delete <strong>{deleteTarget.name}</strong> ({deleteTarget.bondNo})? Use <strong>Settle</strong> if you want to generate a No-Due Payslip and log final interest first.
-            </p>
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                className="flex-1 py-2.5 rounded-xl border border-zinc-200 text-zinc-700 text-sm font-semibold hover:bg-zinc-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={handleConfirmDelete}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold"
-              >
-                {submitting ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Borrower?"
+        message={
+          deleteTarget
+            ? `Permanently delete ${deleteTarget.name} (${deleteTarget.bondNo})? Use Settle if you want a No-Due Payslip first.`
+            : ''
+        }
+        confirmLabel="Confirm Delete"
+        variant="danger"
+        busy={submitting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+
+      {/* Confirm Update Borrower Modal */}
+      <ConfirmModal
+        open={confirmEditUpdate}
+        title="Update Borrower?"
+        message={
+          editModalBorrower
+            ? `Save changes to ${editForm.name || editModalBorrower.name} (${editForm.bondNo || editModalBorrower.bondNo})?`
+            : ''
+        }
+        confirmLabel="Confirm Update"
+        variant="primary"
+        busy={submitting}
+        onConfirm={handleConfirmEditUpdate}
+        onCancel={() => setConfirmEditUpdate(false)}
+      />
+
+      {/* Delete Payment Entry Confirmation Modal */}
+      <ConfirmModal
+        open={Boolean(deletePaymentTarget)}
+        title="Delete Payment?"
+        message={
+          deletePaymentTarget
+            ? `Remove ${formatINR(deletePaymentTarget.payment.amount)} (${deletePaymentTarget.payment.date}) from ${deletePaymentTarget.borrower.name}'s history?`
+            : ''
+        }
+        confirmLabel="Confirm Delete"
+        variant="danger"
+        busy={submitting}
+        onConfirm={handleConfirmDeletePayment}
+        onCancel={() => setDeletePaymentTarget(null)}
+      />
 
       {/* Payment History Modal */}
       {activeHistoryBorrower && (
@@ -886,7 +925,12 @@ export default function ActiveBorrowersModule({
                         <FileDown className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        onClick={() => onDeleteInterestPayment(activeHistoryBorrower, p.id)}
+                        onClick={() =>
+                          setDeletePaymentTarget({
+                            borrower: activeHistoryBorrower,
+                            payment: p,
+                          })
+                        }
                         className="p-1 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50"
                         title="Remove payment entry"
                       >
