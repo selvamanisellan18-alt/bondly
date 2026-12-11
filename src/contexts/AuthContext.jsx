@@ -10,9 +10,9 @@ import {
   getRegistrationStatus,
 } from '../services/dataService';
 
-const ADMIN_USERNAME = 'sellan';
-const ADMIN_EMAIL = 'sellan@bondly.app';
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'sellan@123';
+const ADMIN_USERNAME = 'admin';
+const ADMIN_EMAIL = 'admin@gmail.com';
+const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'admin@18';
 
 const AuthContext = createContext(null);
 
@@ -136,7 +136,7 @@ export function AuthProvider({ children }) {
           password: ADMIN_PASSWORD,
           returnSecureToken: true,
         });
-        const session = toSession(data, 'Sellan');
+        const session = toSession(data, 'Admin');
         setStoredSession(session);
         setUser(session);
         return session;
@@ -149,10 +149,10 @@ export function AuthProvider({ children }) {
           });
           await identityPost('update', {
             idToken: created.idToken,
-            displayName: 'Sellan',
+            displayName: 'Admin',
             returnSecureToken: false,
           }).catch(() => {});
-          const session = toSession(created, 'Sellan');
+          const session = toSession(created, 'Admin');
           setStoredSession(session);
           setUser(session);
           return session;

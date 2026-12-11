@@ -22,8 +22,8 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 BASE_URL = os.environ.get("BONDLY_URL", "https://bondly-livid.vercel.app").rstrip("/")
-ADMIN_USER = os.environ.get("BONDLY_ADMIN_USER", "sellan")
-ADMIN_PASS = os.environ.get("BONDLY_ADMIN_PASS", "sellan@123")
+ADMIN_USER = os.environ.get("BONDLY_ADMIN_USER", "admin")
+ADMIN_PASS = os.environ.get("BONDLY_ADMIN_PASS", "admin@18")
 
 
 def assert_true(condition, message):
