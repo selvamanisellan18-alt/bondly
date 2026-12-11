@@ -1,4 +1,11 @@
-import { ArrowRight } from 'lucide-react';
+import {
+  Landmark,
+  TrendingUp,
+  UsersRound,
+  ShieldAlert,
+  ArrowRight,
+  BadgeCheck,
+} from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { calculateLoanMetrics, formatINR, getCurrentMonthYear } from '../utils/interest';
 import { useTheme } from '../contexts/ThemeContext';
@@ -35,47 +42,37 @@ export default function DashboardModule({
   ];
   const donutColors = [theme.primary, '#d6d3d1'];
 
-  const interestShare =
-    totalActivePrincipal > 0
-      ? Math.min(100, Math.round((expectedMonthlyInterest / totalActivePrincipal) * 1000) / 10)
-      : 0;
-
   const kpis = [
     {
       label: 'PRINCIPAL',
       value: formatINR(totalActivePrincipal),
       sub: 'Active capital',
-      tag: 'Capital',
-      dotColor: theme.primary,
+      icon: Landmark,
       themed: true,
-      targetTab: 'borrowers',
     },
     {
       label: 'MONTHLY INT.',
       value: formatINR(expectedMonthlyInterest),
       sub: `Pending: ${formatINR(totalPendingInterest)}`,
-      tag: `${interestShare}% / mo`,
-      dotColor: theme.primary,
+      icon: TrendingUp,
       themed: true,
-      progress: totalActivePrincipal > 0 ? Math.min(100, Math.max(8, interestShare * 8)) : 0,
-      targetTab: 'revenue',
     },
     {
       label: 'BORROWERS',
       value: String(enriched.length),
       sub: 'Active bonds',
-      tag: 'Active',
-      dotColor: '#10b981',
-      targetTab: 'borrowers',
+      icon: UsersRound,
+      iconBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     },
     {
       label: 'DUE ALERTS',
       value: String(alerts.length),
       sub: alerts.length > 0 ? 'Follow-up due' : 'Up to date',
-      tag: alerts.length > 0 ? 'Action' : 'Clear',
-      dotColor: alerts.length > 0 ? '#d97706' : '#10b981',
-      pulse: alerts.length > 0,
-      targetTab: 'borrowers',
+      icon: alerts.length > 0 ? ShieldAlert : BadgeCheck,
+      iconBg:
+        alerts.length > 0
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : 'bg-emerald-50/70 text-emerald-700 border-emerald-200',
     },
   ];
 
@@ -106,45 +103,46 @@ export default function DashboardModule({
 
       {/* Top 4 KPI Cards (2x2 compact grid on mobile, 4-col on desktop) */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-        {kpis.map((kpi) => (
-          <button
-            key={kpi.label}
-            type="button"
-            onClick={() => onNavigate(kpi.targetTab)}
-            className="text-left bg-white rounded-2xl border border-stone-200/80 hover:border-stone-300 p-3.5 sm:p-5 shadow-2xs transition-all group"
-            style={kpi.themed ? { borderTopWidth: '3px', borderTopColor: theme.primary } : undefined}
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-1.5">
-                <p className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
-                  {kpi.label}
-                </p>
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-stone-600 bg-stone-100/90 px-2 py-0.5 rounded-full whitespace-nowrap">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${kpi.pulse ? 'animate-pulse' : ''}`}
-                    style={{ backgroundColor: kpi.dotColor }}
-                  />
-                  {kpi.tag}
-                </span>
-              </div>
-              <p className="text-[17px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap tracking-tight">
-                {kpi.value}
-              </p>
-              <div className="flex items-center justify-between gap-1">
-                <p className="text-[11px] sm:text-xs text-stone-500 whitespace-nowrap">{kpi.sub}</p>
-                <ArrowRight className="w-3 h-3 text-stone-300 group-hover:text-stone-600 transition-colors shrink-0 hidden sm:block" />
-              </div>
-              {typeof kpi.progress === 'number' && (
-                <div className="w-full h-1 bg-stone-100 rounded-full overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{ width: `${kpi.progress}%`, backgroundColor: theme.primary }}
-                  />
+        {kpis.map((kpi) => {
+          const Icon = kpi.icon;
+          return (
+            <div
+              key={kpi.label}
+              className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs transition-colors"
+              style={kpi.themed ? { borderTopWidth: '3px', borderTopColor: theme.primary } : undefined}
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-1.5">
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
+                    {kpi.label}
+                  </p>
+                  {kpi.themed ? (
+                    <div
+                      className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl border flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: theme.softBg,
+                        borderColor: theme.borderTint,
+                        color: theme.accentText,
+                      }}
+                    >
+                      <Icon className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
+                    </div>
+                  ) : (
+                    <div
+                      className={`w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl border flex items-center justify-center shrink-0 ${kpi.iconBg}`}
+                    >
+                      <Icon className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
+                    </div>
+                  )}
                 </div>
-              )}
+                <p className="text-[15px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap">
+                  {kpi.value}
+                </p>
+                <p className="text-[11px] sm:text-xs text-stone-500 whitespace-nowrap">{kpi.sub}</p>
+              </div>
             </div>
-          </button>
-        ))}
+          );
+        })}
       </div>
 
       {/* 2-Column Main Section: Left Donut + Right Recent Activity */}

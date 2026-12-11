@@ -14,11 +14,15 @@ import {
   Area,
 } from 'recharts';
 import {
+  TrendingUp,
+  Calendar,
+  IndianRupee,
   Landmark,
   Plus,
   Trash2,
   X,
   ArrowUpRight,
+  Clock,
 } from 'lucide-react';
 import { calculateLoanMetrics, formatINR, getCurrentMonthYear } from '../utils/interest';
 import { useTheme } from '../contexts/ThemeContext';
@@ -186,19 +190,25 @@ export default function RevenueModule({
       {/* Top 4 Enhanced KPI Cards (2x2 compact grid on mobile, single-line values) */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <div
-          className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-2"
+          className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-1.5"
           style={{ borderTopWidth: '3px', borderTopColor: theme.primary }}
         >
           <div className="flex items-center justify-between gap-1.5">
             <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
               This Month
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-stone-600 bg-stone-100/90 px-2 py-0.5 rounded-full whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: theme.primary }} />
-              Current
-            </span>
+            <div
+              className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl border flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: theme.softBg,
+                borderColor: theme.borderTint,
+                color: theme.accentText,
+              }}
+            >
+              <Calendar className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
+            </div>
           </div>
-          <p className="text-[17px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap tracking-tight">
+          <p className="text-[15px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap">
             {formatINR(stats.thisMonthInterest)}
           </p>
           <p className="text-[11px] sm:text-xs text-stone-500 whitespace-nowrap">
@@ -207,19 +217,18 @@ export default function RevenueModule({
         </div>
 
         <div
-          className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-2"
+          className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-1.5"
           style={{ borderTopWidth: '3px', borderTopColor: theme.primary }}
         >
           <div className="flex items-center justify-between gap-1.5">
             <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
               Revenue
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-              Profit
-            </span>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+              <TrendingUp className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
+            </div>
           </div>
-          <p className="text-[17px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap tracking-tight">
+          <p className="text-[15px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap">
             {formatINR(stats.totalRevenue)}
           </p>
           <p className="text-[11px] sm:text-xs text-emerald-700 font-medium inline-flex items-center gap-0.5 whitespace-nowrap">
@@ -228,19 +237,19 @@ export default function RevenueModule({
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-2">
+        <div className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-1.5">
           <div className="flex items-center justify-between gap-1.5">
             <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
               Expected / Mo
             </span>
-            <span className="text-[10px] font-semibold text-stone-600 bg-stone-100/90 px-2 py-0.5 rounded-full tabular-nums whitespace-nowrap">
-              {stats.collectionProgress}%
-            </span>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-stone-100 border border-stone-200 text-stone-700 flex items-center justify-center shrink-0">
+              <IndianRupee className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
+            </div>
           </div>
-          <p className="text-[17px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap tracking-tight">
+          <p className="text-[15px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap">
             {formatINR(stats.expectedMonthly)}
           </p>
-          <div className="pt-1">
+          <div className="pt-0.5">
             <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all"
@@ -253,17 +262,16 @@ export default function RevenueModule({
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-2">
+        <div className="bg-white rounded-2xl border border-stone-200/80 p-3.5 sm:p-5 shadow-2xs space-y-1.5">
           <div className="flex items-center justify-between gap-1.5">
             <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">
               Pending Int.
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-              Due
-            </span>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+              <Clock className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2} />
+            </div>
           </div>
-          <p className="text-[17px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap tracking-tight">
+          <p className="text-[15px] sm:text-2xl font-bold text-stone-900 tabular-nums whitespace-nowrap">
             {formatINR(stats.totalPending)}
           </p>
           <p className="text-[11px] sm:text-xs text-stone-500 whitespace-nowrap">

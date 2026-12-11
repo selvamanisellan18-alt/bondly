@@ -4,6 +4,7 @@ import {
   XCircle,
   Clock,
   UserCheck,
+  UsersRound,
   Search,
   Trash2,
 } from 'lucide-react';
@@ -43,92 +44,81 @@ export default function AdminApprovalsModule({ requests, onDecision, onDelete })
         Admin Dashboard
       </h1>
 
-      {/* 4 Interactive KPI Cards */}
+      {/* 4 Compact KPI Cards */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-        <button
-          type="button"
-          onClick={() => setFilter('all')}
-          className={`text-left bg-white rounded-2xl border p-4 shadow-2xs transition-colors ${
-            filter === 'all' ? 'border-stone-400' : 'border-stone-200/80 hover:border-stone-300'
-          }`}
+        <div
+          className="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-2xs"
           style={{ borderTopWidth: '3px', borderTopColor: theme.primary }}
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
-              Total
-            </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-stone-600 bg-stone-100 px-2 py-0.5 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: theme.primary }} />
-              Users
-            </span>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
+                Total
+              </div>
+              <div className="text-xl sm:text-2xl font-bold text-stone-900 mt-1 tabular-nums">
+                {requests.length}
+              </div>
+            </div>
+            <div
+              className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: theme.softBg,
+                borderColor: theme.borderTint,
+                color: theme.accentText,
+              }}
+            >
+              <UsersRound className="w-4 h-4" />
+            </div>
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-stone-900 mt-1.5 tabular-nums">
-            {requests.length}
-          </div>
-        </button>
+        </div>
 
-        <button
-          type="button"
-          onClick={() => setFilter('pending')}
-          className={`text-left bg-white rounded-2xl border p-4 shadow-2xs transition-colors ${
-            filter === 'pending' ? 'border-amber-300' : 'border-stone-200/80 hover:border-stone-300'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
-              Pending
-            </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-              Review
-            </span>
+        <div className="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-2xs">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
+                Pending
+              </div>
+              <div className="text-xl sm:text-2xl font-bold text-amber-600 mt-1 tabular-nums">
+                {pendingCount}
+              </div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+              <Clock className="w-4 h-4" />
+            </div>
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-amber-600 mt-1.5 tabular-nums">
-            {pendingCount}
-          </div>
-        </button>
+        </div>
 
-        <button
-          type="button"
-          onClick={() => setFilter('allowed')}
-          className={`text-left bg-white rounded-2xl border p-4 shadow-2xs transition-colors ${
-            filter === 'allowed' ? 'border-emerald-300' : 'border-stone-200/80 hover:border-stone-300'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
-              Allowed
-            </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Active
-            </span>
+        <div className="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-2xs">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
+                Allowed
+              </div>
+              <div className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1 tabular-nums">
+                {allowedCount}
+              </div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1.5 tabular-nums">
-            {allowedCount}
-          </div>
-        </button>
+        </div>
 
-        <button
-          type="button"
-          onClick={() => setFilter('rejected')}
-          className={`text-left bg-white rounded-2xl border p-4 shadow-2xs transition-colors ${
-            filter === 'rejected' ? 'border-red-300' : 'border-stone-200/80 hover:border-stone-300'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
-              Rejected
-            </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-              Blocked
-            </span>
+        <div className="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-2xs">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="text-[10px] sm:text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
+                Rejected
+              </div>
+              <div className="text-xl sm:text-2xl font-bold text-red-600 mt-1 tabular-nums">
+                {rejectedCount}
+              </div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
+              <XCircle className="w-4 h-4" />
+            </div>
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-red-600 mt-1.5 tabular-nums">
-            {rejectedCount}
-          </div>
-        </button>
+        </div>
       </div>
 
       {/* Search & Filter Bar */}
