@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider, useToast } from './contexts/ToastContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import LoginScreen from './components/LoginScreen';
 import SidebarLayout from './components/SidebarLayout';
 import DashboardModule from './modules/DashboardModule';
-import AddLendingModule from './modules/AddLendingModule';
-import ActiveBorrowersModule from './modules/ActiveBorrowersModule';
-import SettlementModule from './modules/SettlementModule';
-import RevenueModule from './modules/RevenueModule';
-import SettingsModule from './modules/SettingsModule';
-import AdminApprovalsModule from './modules/AdminApprovalsModule';
+
+const AddLendingModule = lazy(() => import('./modules/AddLendingModule'));
+const ActiveBorrowersModule = lazy(() => import('./modules/ActiveBorrowersModule'));
+const SettlementModule = lazy(() => import('./modules/SettlementModule'));
+const RevenueModule = lazy(() => import('./modules/RevenueModule'));
+const SettingsModule = lazy(() => import('./modules/SettingsModule'));
+const AdminApprovalsModule = lazy(() => import('./modules/AdminApprovalsModule'));
 import { calculateLoanMetrics } from './utils/interest';
 import {
   addBorrower,
@@ -313,7 +314,14 @@ function AuthenticatedApp() {
       onSelectReminder={handleSelectReminder}
       pendingApprovalsCount={pendingApprovalsCount}
     >
-      {activeTab === 'dashboard' && (
+      <Suspense
+        fallback={
+          <div className="bg-white rounded-2xl border border-stone-200/80 p-10 text-center text-sm text-stone-500">
+            Loading module...
+          </div>
+        }
+      >
+        {activeTab === 'dashboard' && (
         <DashboardModule
           borrowers={borrowers}
           revenueLogs={revenueLogs}
@@ -376,6 +384,7 @@ function AuthenticatedApp() {
           onSaveProfile={handleSaveProfile}
         />
       )}
+      </Suspense>
     </SidebarLayout>
   );
 }

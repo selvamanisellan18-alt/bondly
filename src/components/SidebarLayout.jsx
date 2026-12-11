@@ -287,8 +287,18 @@ export default function SidebarLayout({
                   onChange={(e) => onSearchChange(e.target.value)}
                   onKeyDown={handleSearchKeyDown}
                   placeholder="Search borrowers by name, phone, or bond no..."
-                  className="w-full pl-10 pr-4 py-2 rounded-full bg-stone-100/80 border border-stone-200/70 text-xs sm:text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400"
+                  className="w-full pl-10 pr-9 py-2 rounded-full bg-stone-100/80 border border-stone-200/70 text-xs sm:text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400"
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -457,8 +467,18 @@ export default function SidebarLayout({
                 onChange={(e) => onSearchChange(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
                 placeholder="Search borrowers by name, phone, or bond no..."
-                className="w-full pl-10 pr-4 py-2 rounded-full bg-stone-100/90 border border-stone-200/80 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400"
+                className="w-full pl-10 pr-9 py-2 rounded-full bg-stone-100/90 border border-stone-200/80 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           </div>
         )}
