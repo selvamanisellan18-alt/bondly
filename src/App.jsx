@@ -150,11 +150,12 @@ function AuthenticatedApp() {
     }
   };
 
-  const reminders = borrowers
-    .map((b) => ({
-      borrower: b,
-      metrics: calculateLoanMetrics(b),
-    }))
+  const enrichedForNotif = borrowers.map((b) => ({
+    borrower: b,
+    metrics: calculateLoanMetrics(b),
+  }));
+
+  const reminders = enrichedForNotif
     .filter(({ metrics }) => metrics.hasAlert)
     .sort((a, b) => {
       if (a.metrics.isOverdue !== b.metrics.isOverdue) {
@@ -164,6 +165,10 @@ function AuthenticatedApp() {
       const db = b.metrics.daysUntilDue ?? 9999;
       return da - db;
     });
+
+  const upcomingDues = enrichedForNotif
+    .filter(({ metrics }) => !metrics.hasAlert && metrics.isUpcoming)
+    .sort((a, b) => (a.metrics.daysUntilDue ?? 9999) - (b.metrics.daysUntilDue ?? 9999));
 
   const alertCount = reminders.length;
 
@@ -311,6 +316,7 @@ function AuthenticatedApp() {
       onSearchChange={setSearchQuery}
       alertCount={alertCount}
       reminders={reminders}
+      upcomingDues={upcomingDues}
       onSelectReminder={handleSelectReminder}
       pendingApprovalsCount={pendingApprovalsCount}
     >

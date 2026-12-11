@@ -17,10 +17,13 @@ import {
   ChevronRight,
   Clock,
   AlertCircle,
+  MessageCircle,
+  Check,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { formatINR } from '../utils/interest';
+import { shareOnWhatsApp } from '../utils/pdfGenerator';
 
 const BASE_MENU_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', shortLabel: 'Home', breadcrumb: 'Overview', icon: LayoutGrid },
@@ -44,6 +47,7 @@ export default function SidebarLayout({
   onSearchChange,
   alertCount = 0,
   reminders = [],
+  upcomingDues = [],
   onSelectReminder,
   pendingApprovalsCount = 0,
   children,
@@ -54,10 +58,46 @@ export default function SidebarLayout({
   const [collapsed, setCollapsed] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [notifTab, setNotifTab] = useState('alerts');
+  const todayNotifKey = `bondly_notif_dismissed_${new Date().toISOString().split('T')[0]}`;
+  const [dismissedIds, setDismissedIds] = useState(() => {
+    try {
+      const raw = localStorage.getItem(todayNotifKey);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
   const [notifPermission, setNotifPermission] = useState(() =>
     typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
   );
   const notifRef = useRef(null);
+
+  const unreadCount = reminders.filter(({ borrower }) => !dismissedIds.includes(borrower.id)).length;
+  const activeBadgeCount = alertCount > 0 ? unreadCount : 0;
+
+  const dismissOne = (borrowerId) => {
+    setDismissedIds((prev) => {
+      if (prev.includes(borrowerId)) return prev;
+      const next = [...prev, borrowerId];
+      try {
+        localStorage.setItem(todayNotifKey, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const dismissAll = () => {
+    const allIds = reminders.map(({ borrower }) => borrower.id);
+    setDismissedIds(allIds);
+    try {
+      localStorage.setItem(todayNotifKey, JSON.stringify(allIds));
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   useEffect(() => {
     if (!notifOpen) return;
@@ -75,6 +115,12 @@ export default function SidebarLayout({
     try {
       const perm = await Notification.requestPermission();
       setNotifPermission(perm);
+      if (perm === 'granted') {
+        new Notification('Bondly Reminders Active', {
+          body: 'Yearly (10 days before) and Monthly (7 days before) due alerts are enabled.',
+          icon: '/icon-192.png',
+        });
+      }
     } catch {
       // ignore permission errors
     }
@@ -315,42 +361,178 @@ export default function SidebarLayout({
                   aria-label="Notifications"
                 >
                   <Bell className="w-4 h-4" />
-                  {alertCount > 0 && (
+                  {activeBadgeCount > 0 && (
                     <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
-                      {alertCount > 9 ? '9+' : alertCount}
+                      {activeBadgeCount > 9 ? '9+' : activeBadgeCount}
                     </span>
                   )}
                 </button>
 
                 {notifOpen && (
-                  <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-14 sm:top-11 sm:w-88 bg-white rounded-2xl border border-stone-200 shadow-xl z-50 overflow-hidden">
+                  <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-14 sm:top-11 sm:w-96 bg-white rounded-2xl border border-stone-200 shadow-xl z-50 overflow-hidden">
                     <div className="px-4 py-3 border-b border-stone-100 flex items-center justify-between gap-2">
                       <div>
                         <div className="font-bold text-stone-900 text-sm">Reminders</div>
                         <div className="text-[11px] text-stone-500">
                           {alertCount === 0
                             ? 'All interest payments up to date'
-                            : `${alertCount} upcoming or overdue`}
+                            : `${unreadCount} unread • ${alertCount} total alert${alertCount === 1 ? '' : 's'}`}
                         </div>
                       </div>
-                      {notifPermission === 'default' && (
-                        <button
-                          type="button"
-                          onClick={handleEnableDeviceAlerts}
-                          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700"
-                        >
-                          Enable Alerts
-                        </button>
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={dismissAll}
+                            className="text-[11px] font-semibold px-2 py-1 rounded-lg text-stone-600 hover:bg-stone-100"
+                          >
+                            Mark read
+                          </button>
+                        )}
+                        {notifPermission === 'default' && (
+                          <button
+                            type="button"
+                            onClick={handleEnableDeviceAlerts}
+                            className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700"
+                          >
+                            Enable Alerts
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Alerts vs Upcoming 30d Tabs */}
+                    <div className="px-4 py-2 bg-stone-50/80 border-b border-stone-100 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setNotifTab('alerts')}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                          notifTab === 'alerts'
+                            ? 'bg-white text-stone-900 shadow-2xs border border-stone-200'
+                            : 'text-stone-500 hover:text-stone-800'
+                        }`}
+                      >
+                        Alerts ({reminders.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setNotifTab('upcoming')}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                          notifTab === 'upcoming'
+                            ? 'bg-white text-stone-900 shadow-2xs border border-stone-200'
+                            : 'text-stone-500 hover:text-stone-800'
+                        }`}
+                      >
+                        Upcoming 30d ({upcomingDues.length})
+                      </button>
                     </div>
 
                     <div className="max-h-80 overflow-y-auto divide-y divide-stone-100">
-                      {reminders.length === 0 ? (
+                      {notifTab === 'alerts' ? (
+                        reminders.length === 0 ? (
+                          <div className="p-6 text-center text-xs text-stone-500">
+                            No due alerts right now. Yearly (10d before) &amp; Monthly (7d before) reminders appear here automatically.
+                          </div>
+                        ) : (
+                          reminders.map(({ borrower, metrics }) => {
+                            const isDismissed = dismissedIds.includes(borrower.id);
+                            const dueAmt = metrics.cycleDueAmount || metrics.periodInterest;
+                            return (
+                              <div
+                                key={borrower.id}
+                                className={`px-4 py-3 hover:bg-stone-50 transition-colors flex items-start gap-2.5 ${
+                                  isDismissed ? 'opacity-65' : ''
+                                }`}
+                              >
+                                <div
+                                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                                    metrics.isOverdue
+                                      ? 'bg-red-50 text-red-600 border border-red-200'
+                                      : 'bg-amber-50 text-amber-600 border border-amber-200'
+                                  }`}
+                                >
+                                  {metrics.isOverdue ? (
+                                    <AlertCircle className="w-3.5 h-3.5" />
+                                  ) : (
+                                    <Clock className="w-3.5 h-3.5" />
+                                  )}
+                                </div>
+                                <div className="min-w-0 flex-1 space-y-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      dismissOne(borrower.id);
+                                      setNotifOpen(false);
+                                      if (onSelectReminder) {
+                                        onSelectReminder(borrower);
+                                      } else {
+                                        handleSelect('borrowers');
+                                      }
+                                    }}
+                                    className="w-full text-left space-y-0.5"
+                                  >
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="font-bold text-stone-900 text-xs break-words">
+                                        {borrower.name}
+                                      </span>
+                                      <span className="text-[11px] font-bold text-stone-800 tabular-nums whitespace-nowrap">
+                                        {formatINR(dueAmt)}
+                                      </span>
+                                    </div>
+                                    <div
+                                      className={`text-[11px] font-semibold ${
+                                        metrics.isOverdue ? 'text-red-600' : 'text-amber-700'
+                                      }`}
+                                    >
+                                      {metrics.reminderMessage}
+                                    </div>
+                                    <div className="text-[10px] text-stone-500 flex items-center justify-between gap-2">
+                                      <span>{borrower.bondNo}</span>
+                                      {metrics.nextDueDateFormatted && (
+                                        <span>Due: {metrics.nextDueDateFormatted}</span>
+                                      )}
+                                    </div>
+                                  </button>
+                                  <div className="flex items-center gap-2 pt-0.5">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        shareOnWhatsApp(
+                                          borrower.phone,
+                                          `Hello ${borrower.name},\nFriendly reminder for Bond ${borrower.bondNo}: ${metrics.reminderMessage} (${formatINR(
+                                            dueAmt
+                                          )})${
+                                            metrics.nextDueDateFormatted
+                                              ? ` on ${metrics.nextDueDateFormatted}`
+                                              : ''
+                                          }.\n- ${lenderProfile?.financeName || 'Bondly'}`
+                                        )
+                                      }
+                                      className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-md"
+                                    >
+                                      <MessageCircle className="w-3 h-3" /> WhatsApp
+                                    </button>
+                                    {!isDismissed && (
+                                      <button
+                                        type="button"
+                                        onClick={() => dismissOne(borrower.id)}
+                                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-stone-500 hover:text-stone-800 px-1.5 py-0.5 rounded-md hover:bg-stone-100"
+                                      >
+                                        <Check className="w-3 h-3" /> Read
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })
+                        )
+                      ) : upcomingDues.length === 0 ? (
                         <div className="p-6 text-center text-xs text-stone-500">
-                          No upcoming dues right now. Yearly (10d) &amp; Monthly (7d) reminders appear here automatically.
+                          No additional dues scheduled in the next 30 days.
                         </div>
                       ) : (
-                        reminders.map(({ borrower, metrics }) => (
+                        upcomingDues.map(({ borrower, metrics }) => (
                           <button
                             key={borrower.id}
                             type="button"
@@ -364,18 +546,8 @@ export default function SidebarLayout({
                             }}
                             className="w-full text-left px-4 py-3 hover:bg-stone-50 transition-colors flex items-start gap-2.5"
                           >
-                            <div
-                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-                                metrics.isOverdue
-                                  ? 'bg-red-50 text-red-600 border border-red-200'
-                                  : 'bg-amber-50 text-amber-600 border border-amber-200'
-                              }`}
-                            >
-                              {metrics.isOverdue ? (
-                                <AlertCircle className="w-3.5 h-3.5" />
-                              ) : (
-                                <Clock className="w-3.5 h-3.5" />
-                              )}
+                            <div className="w-7 h-7 rounded-lg bg-stone-100 text-stone-600 border border-stone-200 flex items-center justify-center shrink-0 mt-0.5">
+                              <Clock className="w-3.5 h-3.5" />
                             </div>
                             <div className="min-w-0 flex-1 space-y-0.5">
                               <div className="flex items-center justify-between gap-2">
@@ -383,15 +555,11 @@ export default function SidebarLayout({
                                   {borrower.name}
                                 </span>
                                 <span className="text-[11px] font-bold text-stone-800 tabular-nums whitespace-nowrap">
-                                  {formatINR(metrics.periodInterest)}
+                                  {formatINR(metrics.cycleDueAmount || metrics.periodInterest)}
                                 </span>
                               </div>
-                              <div
-                                className={`text-[11px] font-semibold ${
-                                  metrics.isOverdue ? 'text-red-600' : 'text-amber-700'
-                                }`}
-                              >
-                                {metrics.reminderMessage}
+                              <div className="text-[11px] text-stone-600">
+                                {metrics.interestType.charAt(0).toUpperCase() + metrics.interestType.slice(1)} due in {metrics.daysUntilDue} days
                               </div>
                               <div className="text-[10px] text-stone-500 flex items-center justify-between gap-2">
                                 <span>{borrower.bondNo}</span>
@@ -405,7 +573,7 @@ export default function SidebarLayout({
                       )}
                     </div>
 
-                    {reminders.length > 0 && (
+                    {(reminders.length > 0 || upcomingDues.length > 0) && (
                       <div className="px-4 py-2.5 border-t border-stone-100 bg-stone-50/70">
                         <button
                           type="button"

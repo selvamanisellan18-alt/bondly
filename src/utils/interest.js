@@ -102,12 +102,18 @@ export function calculateLoanMetrics(borrower, referenceDate = new Date()) {
   const daysUntilDue = nextDue
     ? Math.round((nextDue.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
     : null;
+  const cycleDueAmount = Math.max(
+    0,
+    Math.round((paidCycles + 1) * periodInterest - totalInterestPaid)
+  );
 
   const reminderLeadDays =
     REMINDER_LEAD_DAYS[interestType] !== undefined ? REMINDER_LEAD_DAYS[interestType] : 7;
 
   const isDueSoon =
     daysUntilDue !== null && daysUntilDue >= 0 && daysUntilDue <= reminderLeadDays;
+  const isUpcoming =
+    daysUntilDue !== null && daysUntilDue > reminderLeadDays && daysUntilDue <= 30;
 
   // Determine overdue / high-duration alert status
   const history = Array.isArray(borrower.paymentHistory) ? borrower.paymentHistory : [];
@@ -161,8 +167,10 @@ export function calculateLoanMetrics(borrower, referenceDate = new Date()) {
       : null,
     nextDueDateFormatted: formatShortDate(nextDue),
     daysUntilDue,
+    cycleDueAmount,
     reminderLeadDays,
     isDueSoon,
+    isUpcoming,
     isOverdue,
     isHighDuration,
     hasAlert: isDueSoon || isOverdue || isHighDuration,
